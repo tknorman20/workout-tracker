@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Trophy Muscle PF + Core Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            surface: '#1e293b',
+            surfaceElevated: '#334155',
+            borderSubtle: '#334155'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0f172a;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-32 select-none">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800">
+    <div class="max-w-3xl mx-auto px-4 pt-3 pb-2.5">
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">Trophy Muscle PF + Core</h1>
+          <p class="text-xs text-slate-400">8-Week Planet Fitness Split • 60m Cap</p>
+        </div>
+        <select id="weekSelect" aria-label="Select Week" class="bg-slate-800 border border-slate-700 text-white text-sm font-bold rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <option value="1">Week 1</option>
+          <option value="2">Week 2</option>
+          <option value="3">Week 3</option>
+          <option value="4">Week 4</option>
+          <option value="5">Week 5</option>
+          <option value="6">Week 6</option>
+          <option value="7">Week 7</option>
+          <option value="8">Week 8</option>
+        </select>
+      </div>
+
+      <!-- Day Tabs -->
+      <nav id="dayTabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-3xl mx-auto px-4 pt-4">
+    <!-- Workout View -->
+    <div id="workoutView">
+      <section class="bg-surface border border-borderSubtle rounded-2xl p-4 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span id="dayBadge" class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 mb-1">Monday</span>
+          <h2 id="dayTitle" class="text-lg font-extrabold text-white">Mon: Upper + Core</h2>
+          <p id="daySubtitle" class="text-xs text-slate-400 mt-0.5">Pure Lifting + Anti-Rotation Core • ~53 mins</p>
+        </div>
+        <div class="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center bg-surfaceElevated/80 border border-borderSubtle rounded-xl px-3.5 py-2.5 shrink-0">
+          <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Sets Done</span>
+          <span id="dayProgressText" class="text-base sm:text-lg font-extrabold text-emerald-400">0 / 0</span>
+        </div>
+      </section>
+
+      <!-- Exercises List -->
+      <section id="exercisesContainer" class="space-y-4"></section>
+
+      <!-- Day-specific Cardio Finisher Reminder (shown on Wed and Sat) -->
+      <section id="dayCardioCallout" class="hidden bg-surface border border-sky-500/30 rounded-2xl p-4 mt-4"></section>
+    </div>
+
+    <!-- Cardio & Recovery View -->
+    <div id="cardioView" class="hidden space-y-4">
+      <section class="bg-surface border border-borderSubtle rounded-2xl p-4">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-white">Cardio &amp; Recovery Log</h2>
+            <p class="text-xs text-slate-400">Tracks Wed Zone 2/3, Thu Recovery, and Sat HIIT across Weeks 1–8</p>
+          </div>
+          <div class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-right">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">8-Wk Cardio</div>
+            <div id="totalCardioCount" class="text-base font-extrabold text-sky-400">0 / 16</div>
+          </div>
+        </div>
+        <div id="cardioWeeksContainer" class="space-y-3"></div>
+      </section>
+    </div>
+
+    <!-- Data Management & Export Footer Card -->
+    <section class="bg-surface border border-borderSubtle rounded-2xl p-4 mt-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="text-sm font-bold text-white">Backup &amp; Reset</h3>
+          <p class="text-xs text-slate-400">Data saves automatically to this browser.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="exportCsvBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-bold transition">
+            Export CSV
+          </button>
+          <button id="resetWeekBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition">
+            Reset Week
+          </button>
+          <button id="resetAllBtn" type="button" class="px-3 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 border border-rose-800/60 text-rose-300 text-xs font-semibold transition">
+            Reset All
+          </button>
+        </div>
+      </div>
+      <div id="confirmBar" class="hidden mt-3 pt-3 border-t border-slate-700 flex items-center justify-between gap-2">
+        <span id="confirmMsg" class="text-xs text-amber-300 font-medium"></span>
+        <div class="flex gap-2">
+          <button id="confirmCancelBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold">Cancel</button>
+          <button id="confirmProceedBtn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold">Confirm</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Fixed Bottom Rest Timer Bar -->
+  <footer class="fixed bottom-0 inset-x-0 z-40 bg-slate-900/95 backdrop-blur border-t border-slate-800">
+    <div class="max-w-3xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div id="timerDisplay" class="font-mono text-2xl font-extrabold text-white tabular-nums w-16 text-center bg-slate-800 border border-slate-700 rounded-xl py-1">
+          01:00
+        </div>
+        <div class="flex gap-1">
+          <button type="button" data-preset="60" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white">60s</button>
+          <button type="button" data-preset="75" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700">75s</button>
+          <button type="button" data-preset="90" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700">90s</button>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="timerToggleBtn" type="button" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold transition">
+          Start
+        </button>
+        <button id="timerResetBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-semibold transition">
+          Reset
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const PROGRAM = [
+      {
+        id: 'mon',
+        short: 'Mon: Upper + Core',
+        badge: 'Monday',
+        title: 'Mon: Upper Body + Anti-Rotation Core',
+        subtitle: 'Pure Lifting + Core • ~53 mins (60s–90s rest)',
+        exercises: [
+          { id: 'mon_1', name: 'Dumbbell Bench Press', equip: 'Flat Bench / DBs', sets: 3, target: '8–10', rest: 75 },
+          { id: 'mon_2', name: 'Assisted Wide-Grip Pull-Up', equip: 'Assisted / Cable', sets: 3, target: '6–8', rest: 75 },
+          { id: 'mon_3', name: 'Chest-Supported Machine Row', equip: 'Row Machine / Cable', sets: 3, target: '10–12', rest: 60 },
+          { id: 'mon_4', name: 'Single-Arm Dumbbell Push Press', equip: 'Dumbbells', sets: 3, target: '10–12 / side', rest: 60 },
+          { id: 'mon_5', name: 'Decline Push-Up', equip: 'Bench / Bodyweight', sets: 3, target: '10–15', rest: 60 },
+          { id: 'mon_6', name: 'Cable Face Pull', equip: 'Cable (Rope)', sets: 2, target: '12–15', rest: 60 },
+          { id: 'mon_7', name: 'Core: Cable Pallof Press', equip: 'Cable (D-Handle)', sets: 3, target: '12 / side', rest: 60 },
+          { id: 'mon_8', name: 'Core: Dumbbell Suitcase Carry', equip: 'Heavy Dumbbell', sets: 3, target: '30–40s / side', rest: 60 }
+        ]
+      },
+      {
+        id: 'tue',
+        short: 'Tue: Lower + Core',
+        badge: 'Tuesday',
+        title: 'Tue: Lower Body Strength + Anterior Core',
+        subtitle: 'Pure Lifting + Core • ~53 mins (60s–90s rest)',
+        exercises: [
+          { id: 'tue_1', name: 'Smith Machine Front Squat', equip: 'Smith Machine', sets: 3, target: '6–8', rest: 90 },
+          { id: 'tue_2', name: 'Dumbbell Romanian Deadlift', equip: 'Dumbbells', sets: 3, target: '8–10', rest: 75 },
+          { id: 'tue_3', name: 'Bulgarian Split Squat', equip: 'Bench / DBs', sets: 3, target: '8–10 / leg', rest: 60 },
+          { id: 'tue_4', name: 'Seated or Lying Leg Curl', equip: 'Leg Curl Machine', sets: 3, target: '10–12', rest: 60 },
+          { id: 'tue_5', name: 'Standing Smith Calf Raise', equip: 'Smith Machine', sets: 2, target: '15–20', rest: 60 },
+          { id: 'tue_6', name: 'Core: Kneeling Cable Rope Crunch', equip: 'Cable (Rope)', sets: 3, target: '12–15', rest: 60 },
+          { id: 'tue_7', name: 'Core: Weighted Decline Sit-Up', equip: 'Decline / Plate or DB', sets: 3, target: '12–15', rest: 60 }
+        ]
+      },
+      {
+        id: 'wed',
+        short: 'Wed: Upper + Cardio',
+        badge: 'Wednesday',
+        title: 'Wed: Upper Hypertrophy + Core + Cardio',
+        subtitle: 'Lifting (~35m) + 20m Zone 2/3 Cardio = ~55 mins',
+        cardioNote: 'Cardio Finisher (20 mins): StairMaster or Steep Incline Treadmill Walk (12–15% incline at 3.0–3.5 mph). Keep heart rate in Zone 2/3.',
+        exercises: [
+          { id: 'wed_1', name: 'Incline Smith Machine Press', equip: 'Smith / Incline Bench', sets: 3, target: '10–12', rest: 60 },
+          { id: 'wed_2', name: 'One-Arm Dumbbell Plank Row', equip: 'Bench / Dumbbells', sets: 3, target: '10–12 / side', rest: 60 },
+          { id: 'wed_3', name: 'Assisted Triceps Dip', equip: 'Assisted Dip Station', sets: 3, target: '8–10', rest: 60 },
+          { id: 'wed_4', name: 'Split-Stance Wide DB Curl', equip: 'Dumbbells', sets: 3, target: '10–12 / arm', rest: 60 },
+          { id: 'wed_5', name: 'Core: Hanging Leg Raise', equip: 'Pull-Up / Dip Tower', sets: 3, target: '10–15', rest: 60 }
+        ]
+      },
+      {
+        id: 'fri',
+        short: 'Fri: Lower + Core',
+        badge: 'Friday',
+        title: 'Fri: Lower Body, Posterior Chain + Core',
+        subtitle: 'Pure Lifting + Rotational Core • ~55 mins',
+        exercises: [
+          { id: 'fri_1', name: 'Smith Machine Deadlift / Rack Pull', equip: 'Smith Machine', sets: 3, target: '6–8', rest: 90 },
+          { id: 'fri_2', name: 'Dumbbell Squat to Shrug', equip: 'Dumbbells', sets: 3, target: '10–12', rest: 60 },
+          { id: 'fri_3', name: 'Lateral Lunge to Overhead Press', equip: 'Dumbbells', sets: 3, target: '10 / side', rest: 60 },
+          { id: 'fri_4', name: 'Smith Machine Hip Thrust', equip: 'Smith / Bench', sets: 3, target: '12–15', rest: 60 },
+          { id: 'fri_5', name: 'Core: Cable Woodchopper', equip: 'Cable Station', sets: 3, target: '12 / side', rest: 60 },
+          { id: 'fri_6', name: 'Core: Ab Wheel / Ball Rollout', equip: 'Mat / Wheel or Ball', sets: 3, target: '10–12', rest: 60 }
+        ]
+      },
+      {
+        id: 'sat',
+        short: 'Sat: Full + HIIT',
+        badge: 'Saturday',
+        title: 'Sat: Full Body Athletic Circuit + HIIT',
+        subtitle: 'Circuit (~35m) + 20m HIIT Cardio = ~55 mins',
+        cardioNote: 'Cardio Finisher (20 mins): Rowing machine, air bike, or treadmill sprint intervals (1 min hard / 1 min easy × 10 rounds).',
+        exercises: [
+          { id: 'sat_1', name: 'Dumbbell Thruster', equip: 'Dumbbells', sets: 4, target: '10', rest: 60 },
+          { id: 'sat_2', name: 'Cable Squat to Face Pull', equip: 'Cable (Rope)', sets: 4, target: '30s ON / 30s OFF', rest: 60 },
+          { id: 'sat_3', name: 'Dumbbell T-Push-Up', equip: 'Dumbbells', sets: 4, target: '30s ON / 30s OFF', rest: 60 },
+          { id: 'sat_4', name: 'Military Burpee w/ DB Snatch', equip: 'Light Dumbbells', sets: 6, target: '20s ON / 10s OFF', rest: 60 }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = 'trophy_muscle_pf_core_v1';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { week: 1, tab: 'mon', logs: {}, cardio: {} };
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function getSetEntry(week, exId, setIdx) {
+      const key = `w${week}_${exId}_${setIdx}`; return state.logs[key] \vert{}\vert{} { weight: '', reps: '', done: false }; }  function setSetEntry(week, exId, setIdx, patch) { const key = `w${week}_${exId}_${setIdx}`;
+      const prev = getSetEntry(week, exId, setIdx);
+      state.logs[key] = { ...prev, ...patch };
+      saveState();
+    }
+
+    // --- Rest Timer Logic ---
+    let timerPreset = 60;
+    let timerRemaining = 60;
+    let timerInterval = null;
+
+    const timerDisplay = document.getElementById('timerDisplay');
+    const timerToggleBtn = document.getElementById('timerToggleBtn');
+    const timerResetBtn = document.getElementById('timerResetBtn');
+
+    function formatSeconds(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateTimerUI() {
+      timerDisplay.textContent = formatSeconds(timerRemaining);
+      if (timerRemaining === 0) {
+        timerDisplay.classList.add('text-emerald-400', 'border-emerald-500');
+        timerDisplay.classList.remove('text-white', 'border-slate-700');
+      } else {
+        timerDisplay.classList.remove('text-emerald-400', 'border-emerald-500');
+        timerDisplay.classList.add('text-white', 'border-slate-700');
+      }
+      timerToggleBtn.textContent = timerInterval ? 'Pause' : 'Start';
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        const val = Number(btn.dataset.preset);
+        if (val === timerPreset) {
+          btn.className = 'preset-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white';
+        } else {
+          btn.className = 'preset-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700';
+        }
+      });
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      updateTimerUI();
+    }
+
+    function startRestTimer(seconds) {
+      stopTimer();
+      if (typeof seconds === 'number' && seconds > 0) {
+        timerPreset = seconds;
+      }
+      timerRemaining = timerPreset;
+      updateTimerUI();
+      timerInterval = setInterval(() => {
+        if (timerRemaining > 0) {
+          timerRemaining -= 1;
+          updateTimerUI();
+        }
+        if (timerRemaining <= 0) {
+          stopTimer();
+          if (navigator.vibrate) {
+            try { navigator.vibrate([200, 100, 200]); } catch (e) {}
+          }
+        }
+      }, 1000);
+      updateTimerUI();
+    }
+
+    timerToggleBtn.addEventListener('click', () => {
+      if (timerInterval) {
+        stopTimer();
+      } else {
+        if (timerRemaining <= 0) timerRemaining = timerPreset;
+        timerInterval = setInterval(() => {
+          if (timerRemaining > 0) {
+            timerRemaining -= 1;
+            updateTimerUI();
+          }
+          if (timerRemaining <= 0) {
+            stopTimer();
+            if (navigator.vibrate) {
+              try { navigator.vibrate([200, 100, 200]); } catch (e) {}
+            }
+          }
+        }, 1000);
+        updateTimerUI();
+      }
+    });
+
+    timerResetBtn.addEventListener('click', () => {
+      stopTimer();
+      timerRemaining = timerPreset;
+      updateTimerUI();
+    });
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = Number(btn.dataset.preset);
+        timerPreset = val;
+        stopTimer();
+        timerRemaining = val;
+        updateTimerUI();
+      });
+    });
+
+    // --- Render Tabs & Views ---
+    const weekSelect = document.getElementById('weekSelect');
+    const dayTabs = document.getElementById('dayTabs');
+    const workoutView = document.getElementById('workoutView');
+    const cardioView = document.getElementById('cardioView');
+    const exercisesContainer = document.getElementById('exercisesContainer');
+    const dayCardioCallout = document.getElementById('dayCardioCallout');
+
+    function renderTabs() {
+      const tabs = [
+        ...PROGRAM.map(d => ({ id: d.id, label: d.short })),
+        { id: 'cardio', label: 'Cardio & Recovery' }
+      ];
+      dayTabs.innerHTML = tabs.map(t => {
+        const active = state.tab === t.id;
+        return `<button type="button" data-tab="${t.id}" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+          active
+            ? 'bg-emerald-600 text-white shadow-sm'
+            : 'bg-slate-800/90 text-slate-300 hover:bg-slate-800 border border-slate-7
