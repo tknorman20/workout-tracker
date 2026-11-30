@@ -171,3 +171,105 @@ function updT(){
   tTog.textContent=iv?'Pause':'Start';
   document.querySelectorAll('.preset').forEach(b=>b.classList.toggle('btn-green',Number(b.dataset.s)===pre));
 }
+function stopT(){if(iv){clearInterval(iv);iv=null;}updT();}
+function startT(sec){
+  stopT();if(sec)pre=sec;rem=pre;updT();
+  iv=setInterval(()=>{if(rem>0){rem--;updT();}if(rem<=0){stopT();if(navigator.vibrate)try{navigator.vibrate([200,100,200]);}catch(e){}}},1000);
+  updT();
+}
+tTog.onclick=()=>iv?stopT():startT(rem>0?rem:pre);
+document.getElementById('tRst').onclick=()=>{stopT();rem=pre;updT();};
+document.querySelectorAll('.preset').forEach(b=>b.onclick=()=>{pre=Number(b.dataset.s);stopT();rem=pre;updT();});
+
+const wkSel=document.getElementById('wkSel');
+for(let w=1;w<=8;w++){const o=document.createElement('option');o.value=w;o.textContent=`Week ${w}`;wkSel.appendChild(o);}
+wkSel.onchange=e=>{st.wk=Number(e.target.value);save();render();};
+
+function render(){
+  wkSel.value=st.wk;
+  const tabs=[...PROG.map(d=>({id:d.id,l:d.short})),{id:'cardio',l:'Cardio & Recovery'}];
+  const dt=document.getElementById('dayTabs');
+  dt.innerHTML=tabs.map(t=>`<button type="button" class="tab ${st.tab===t.id?'on':''}" data-t="${t.id}">${t.l}</button>`).join('');
+  dt.querySelectorAll('button').forEach(b=>b.onclick=()=>{st.tab=b.dataset.t;save();render();});
+
+  const wV=document.getElementById('wView'),cV=document.getElementById('cView');
+  if(st.tab==='cardio'){wV.classList.add('hidden');cV.classList.remove('hidden');renderCardio();return;}
+  cV.classList.add('hidden');wV.classList.remove('hidden');
+
+  const day=PROG.find(d=>d.id===st.tab)||PROG[0];
+  document.getElementById('dBadge').textContent=`Week ${st.wk} • ${day.badge}`;
+  document.getElementById('dTitle').textContent=day.title;
+  document.getElementById('dSub').textContent=day.sub;
+
+  let tot=0,dn=0;
+  day.ex.forEach(x=>{tot+=x.s;for(let i=0;i<x.s;i++)if(getE(st.wk,x.id,i).d)dn++;});
+  document.getElementById('dProg').textContent=`${dn} / ${tot}`;
+
+  const cn=document.getElementById('cNote');
+  if(day.note){cn.classList.remove('hidden');cn.innerHTML=`<strong>Finisher:</strong> ${day.note} <button type="button" class="btn btn-sky" style="margin-left:6px;padding:4px 8px" id="goC">Log Cardio</button>`;document.getElementById('goC').onclick=()=>{st.tab='cardio';save();render();};}
+  else cn.classList.add('hidden');
+
+  const el=document.getElementById('exList');
+  el.innerHTML=day.ex.map(x=>{
+    let prev='';
+    if(st.wk>1){const arr=[];for(let i=0;i<x.s;i++){const e=getE(st.wk-1,x.id,i);if(e.w||e.r)arr.push(`${e.w||0}×${e.r||0}`);}if(arr.length)prev=`<span class="pill prev">W${st.wk-1}: ${arr.join(', ')}</span>`;}
+    let rows='';
+    for(let i=0;i<x.s;i++){
+      const e=getE(st.wk,x.id,i);
+      rows+=`<div class="set-row ${e.d?'done':''}">
+        <span class="set-lbl">Set ${i+1}</span>
+        <div class="inputs">
+          <input type="number" inputmode="decimal" placeholder="lbs" value="${e.w}" data-x="${x.id}" data-i="${i}" data-f="w">
+          <input type="number" inputmode="numeric" placeholder="reps" value="${e.r}" data-x="${x.id}" data-i="${i}" data-f="r">
+        </div>
+        ${i>0?`<button type="button" class="btn" data-cp="${x.id}:${i}">Copy</button>`:'<span style="width:49px"></span>'}
+        <button type="button" class="btn btn-done ${e.d?'ok':''}" data-dn="${x.id}:${i}:${x.r}">${e.d?'✓ Done':'Done'}</button>
+      </div>`;
+    }
+    return `<div class="card"><div class="ex-head"><div><div class="ex-name">${x.n}</div><div class="ex-meta">${x.eq} • Target: <strong>${x.s} × ${x.t}</strong></div></div><div style="display:flex;gap:4px;flex-wrap:wrap">${prev}<span class="pill">${x.r}s rest</span></div></div>${rows}</div>`;
+  }).join('');
+
+  el.querySelectorAll('input').forEach(inp=>inp.oninput=e=>setE(st.wk,e.target.dataset.x,Number(e.target.dataset.i),{[e.target.dataset.f]:e.target.value}));
+  el.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{const[x,i]=b.dataset.cp.split(':');const p=getE(st.wk,x,Number(i)-1);setE(st.wk,x,Number(i),{w:p.w,r:p.r});render();});
+  el.querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>{const[x,i,r]=b.dataset.dn.split(':');const cur=getE(st.wk,x,Number(i));const nx=!cur.d;setE(st.wk,x,Number(i),{d:nx});if(nx)startT(Number(r)||60);render();});
+}
+
+function renderCardio(){
+  let tot=0,h='';
+  for(let w=1;w<=8;w++){
+    const c=st.cardio[`w${w}`]||{wed:'',thu:'',sat:''};
+    if(c.wed==='Yes')tot++;if(c.sat==='Yes')tot++;
+    const opts=v=>['','Yes','No','Skipped'].map(o=>`<option value="${o}" ${v===o?'selected':''}>${o||'Select...'}</option>`).join('');
+    h+=`<div class="set-row" style="display:block;padding:10px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800"><span>Week ${w}</span><span class="sub">${(c.wed==='Yes'?1:0)+(c.sat==='Yes'?1:0)} / 2 Cardio</span></div>
+      <div class="c-grid">
+        <div class="c-box"><span>Wed: 20m Zone 2/3</span><select data-cw="${w}" data-cf="wed">${opts(c.wed)}</select></div>
+        <div class="c-box"><span style="color:#cbd5e1">Thu: Recovery/Core</span><select data-cw="${w}" data-cf="thu">${opts(c.thu)}</select></div>
+        <div class="c-box"><span style="color:#fcd34d">Sat: 20m HIIT</span><select data-cw="${w}" data-cf="sat">${opts(c.sat)}</select></div>
+      </div></div>`;
+  }
+  document.getElementById('cTot').textContent=`${tot} / 16`;
+  const cw=document.getElementById('cWeeks');cw.innerHTML=h;
+  cw.querySelectorAll('select').forEach(s=>s.onchange=e=>{const w=e.target.dataset.cw,f=e.target.dataset.cf;st.cardio[`w${w}`]={...(st.cardio[`w${w}`]||{}),[f]:e.target.value};save();renderCardio();});
+}
+
+document.getElementById('expBtn').onclick=()=>{
+  const rows=[['Week','Day','Exercise','Equipment','Set','Weight','Reps','Done']];
+  for(let w=1;w<=8;w++)PROG.forEach(d=>d.ex.forEach(x=>{for(let i=0;i<x.s;i++){const e=getE(w,x.id,i);rows.push([`Week ${w}`,d.short,x.n,x.eq,i+1,e.w,e.r,e.d?'Yes':'No']);}}));
+  const csv=rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`Trophy_Muscle_PF_W${st.wk}.csv`;a.click();
+};
+
+let rMode=null;const cfm=document.getElementById('cfmBar');cfm.style.display='none';
+document.getElementById('rstWkBtn').onclick=()=>{rMode='wk';document.getElementById('cfmTxt').textContent=`Clear Week ${st.wk} logs?`;cfm.style.display='flex';};
+document.getElementById('rstAllBtn').onclick=()=>{rMode='all';document.getElementById('cfmTxt').textContent='Clear ALL Weeks 1–8 logs?';cfm.style.display='flex';};
+document.getElementById('cfmNo').onclick=()=>{rMode=null;cfm.style.display='none';};
+document.getElementById('cfmYes').onclick=()=>{
+  if(rMode==='wk'){Object.keys(st.logs).forEach(k=>{if(k.startsWith(`w${st.wk}_`))delete st.logs[k];});delete st.cardio[`w${st.wk}`];}
+  else{st.logs={};st.cardio={};}
+  save();rMode=null;cfm.style.display='none';render();
+};
+updT();render();
+</script>
+</body>
+</html>
