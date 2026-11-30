@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trophy Muscle PF + Core Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            canvas: '#090d16',
+            surface: '#111827',
+            surfaceElevated: '#1a2334',
+            borderSubtle: '#263248',
+            accent: '#38bdf8',
+            accentStrong: '#0284c7',
+            success: '#22c55e',
+            warning: '#f59e0b',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom scrollbar and high-contrast gym-floor refinements */
+    body {
+      background-color: #090d16;
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Hide number input spinners for cleaner mobile touch inputs */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* Smooth horizontal scroll for day tabs on narrow screens */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-slate-100 min-h-screen pb-32 selection:bg-sky-500/30 selection:text-sky-200">
+  <!-- Main Application Container -->
+  <div id="app" class="max-w-3xl mx-auto px-3 sm:px-5 pt-4">
+    <!-- Top Sticky Header: Title, Week Selector, Day Tabs, Cardio & Recovery Trigger -->
+    <header class="sticky top-0 z-30 bg-canvas/95 backdrop-blur-md border-b border-borderSubtle pb-3 pt-1 -mx-3 px-3 sm:-mx-5 sm:px-5 rounded-b-2xl shadow-lg shadow-black/40">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex h-2.5 w-2.5 rounded-full bg-sky-400 shrink-0"></span>
+            <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">
+              Trophy Muscle PF + Core Tracker
+            </h1>
+          </div>
+          <p id="sessionSubtitle" class="text-xs text-slate-400 mt-0.5 truncate">
+            4:00 PM Hybrid Split • 14:10 Window (10a–8p)
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Week Selector -->
+          <label for="weekSelect" class="sr-only">Select Week</label>
+          <select
+            id="weekSelect"
+            aria-label="Select Training Week"
+            class="bg-surfaceElevated border border-borderSubtle text-white text-xs sm:text-sm font-semibold rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-sky-400 cursor-pointer"
+          ></select>
+
+          <!-- Cardio & Recovery View Toggle Button -->
+          <button
+            id="cardioViewBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 bg-surfaceElevated hover:bg-slate-800 active:scale-[0.98] border border-sky-500/40 text-sky-300 text-xs sm:text-sm font-semibold rounded-xl px-3 py-2.5 transition"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+            </svg>
+            <span class="hidden sm:inline">Cardio &amp; Recovery</span>
+            <span class="sm:hidden">Cardio</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Day Selector Tabs (Mon, Tue, Wed, Fri, Sat) -->
+      <nav id="dayTabs" aria-label="Training Days" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></nav>
+    </header>
+
+    <!-- Inline Toast / Status Message Banner (replaces browser alert) -->
+    <div id="statusBanner" class="hidden mt-3 rounded-xl border px-4 py-2.5 text-xs sm:text-sm font-medium flex items-center justify-between gap-3">
+      <span id="statusBannerText"></span>
+      <button id="dismissBannerBtn" type="button" class="text-xs opacity-75 hover:opacity-100 font-bold px-1.5 py-0.5">✕</button>
+    </div>
+
+    <!-- Primary Workout View -->
+    <main id="workoutView" class="mt-4 space-y-4">
+      <!-- Day Summary Card -->
+      <section id="dayHeaderCard" class="bg-surface border border-borderSubtle rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="dayBadge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30"></span>
+            <span id="dayTimeBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700"></span>
+          </div>
+          <h2 id="dayTitle" class="text-lg sm:text-xl font-bold text-white mt-2"></h2>
+          <p id="dayNotes" class="text-xs sm:text-sm text-slate-400 mt-1"></p>
+        </div>
+
+        <div class="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center bg-surfaceElevated/80 border border-borderSubtle rounded-xl px-3.5 py-2.5 shrink-0">
+          <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Sets Done</span>
+          <span id="dayProgressText" class="text-base sm:text-lg font-extrabold text-emerald-400">0 / 0</span>
+        </div>
+      </section>
+
+      <!-- Exercises List -->
+      <section id="exercisesContainer" class="space-y-4"></section>
+
+      <!-- Day-specific Cardio Finisher Reminder (shown on Wed and Sat) -->
+      <section id="dayCardioCallout" class="hidden bg-surface border border-sky-500/30 rounded-2xl p-4"></section>
+
+      <!-- Data Management & Export Footer Card -->
+      <section class="bg-surface border border-borderSubtle rounded-2xl p-4 mt-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-bold text-white">Workout Data &amp; Backup</h3>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Changes save automatically to this device. Export CSV anytime or reset logs.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="exportCsvBtn"
+              type="button"
+              class="px-3.5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-[0.98] text-slate-950 font-bold text-xs sm:text-sm transition cursor-pointer"
+            >
+              Export CSV
+            </button>
+            <button
+              id="resetWeekBtn"
+              type="button"
+              class="px-3.5 py-2.5 rounded-xl bg-surfaceElevated hover:bg-amber-500/20 border border-amber-500/40 text-amber-300 font-semibold text-xs sm:text-sm transition cursor-pointer"
+            >
+              Reset Week
+            </button>
+            <button
+              id="resetAllBtn"
+              type="button"
+              class="px-3.5 py-2.5 rounded-xl bg-surfaceElevated hover:bg-rose-500/20 border border-rose-500/40 text-rose-300 font-semibold text-xs sm:text-sm transition cursor-pointer"
+            >
+              Reset All
+            </button>
+          </div>
+        </div>
+
+        <!-- Inline Confirmation Bar (replaces browser confirm) -->
+        <div id="confirmBar" class="hidden mt-3 pt-3 border-t border-borderSubtle flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-rose-950/30 border border-rose-500/30 rounded-xl p-3">
+          <span id="confirmMessage" class="text-xs sm:text-sm font-semibold text-rose-200"></span>
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              id="confirmActionBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition cursor-pointer"
+            >
+              Confirm
+            </button>
+            <button
+              id="cancelActionBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition cursor-pointer"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Cardio & Recovery View (Wed Zone 2/3, Thu Recovery, Sat HIIT) -->
+    <section id="cardioView" class="hidden mt-4 space-y-4">
+      <div class="bg-surface border border-borderSubtle rounded-2xl p-4 flex items-center justify-between gap-3">
+        <div>
+          <span id="cardioWeekLabel" class="text-xs font-bold uppercase tracking-wider text-sky-400"></span>
+          <h2 class="text-lg sm:text-xl font-bold text-white mt-0.5">Cardio &amp; Recovery Log</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+            Track your Wed 20m Zone 2/3 finisher, Thu recovery, and Sat 20m HIIT cardio.
+          </p>
+        </div>
+        <button
+          id="backToWorkoutBtn"
+          type="button"
+          class="px-3.5 py-2.5 rounded-xl bg-surfaceElevated hover:bg-slate-800 border border-borderSubtle text-white text-xs sm:text-sm font-semibold shrink-0 transition cursor-pointer"
+        >
+          ← Lifting
+        </button>
+      </div>
+
+      <!-- Weekly Cardio & Recovery Summary Cards -->
+      <div id="cardioItemsContainer" class="space-y-3"></div>
+
+      <!-- 8-Week Overview Strip -->
+      <div class="bg-surface border border-borderSubtle rounded-2xl p-4">
+        <h3 class="text-sm font-bold text-white mb-2">8-Week Completion Overview</h3>
+        <div id="eightWeekOverview" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Fixed Bottom Rest Timer Bar -->
+  <div
+    id="timerBar"
+    role="region"
+    aria-label="Rest Timer"
+    class="fixed bottom-0 inset-x-0 z-40 bg-surface/95 backdrop-blur-md border-t border-borderSubtle shadow-2xl"
+  >
+    <div class="max-w-3xl mx-auto px-3 sm:px-5 py-2.5">
+      <!-- Visual Countdown Progress Bar -->
+      <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mb-2.5">
+        <div
+          id="timerProgressBar"
+          class="h-full bg-sky-400 transition-all duration-300"
+          style="width: 100%;"
+        ></div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <!-- Timer Readout & Preset Buttons -->
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+          <div class="bg-canvas border border-borderSubtle rounded-xl px-3 py-1.5 text-center shrink-0">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Rest</div>
+            <div id="timerDisplay" class="text-lg sm:text-xl font-extrabold tabular-nums text-white leading-tight">
+              01:00
+            </div>
+          </div>
+
+          <!-- Presets: 60s, 75s, 90s -->
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              data-preset="60"
+              class="preset-btn px-2.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer bg-sky-500/20 text-sky-300 border-sky-400/50"
+            >
+              60s
+            </button>
+            <button
+              type="button"
+              data-preset="75"
+              class="preset-btn px-2.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer bg-surfaceElevated text-slate-300 border-borderSubtle hover:border-slate-500"
+            >
+              75s
+            </button>
+            <button
+              type="button"
+              data-preset="90"
+              class="preset-btn px-2.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer bg-surfaceElevated text-slate-300 border-borderSubtle hover:border-slate-500"
+            >
+              90s
+            </button>
+          </div>
+        </div>
+
+        <!-- Start / Pause & Reset Controls -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="timerToggleBtn"
+            type="button"
+            class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-extrabold text-xs sm:text-sm transition cursor-pointer"
+          >
+            Start
+          </button>
+          <button
+            id="timerResetBtn"
+            type="button"
+            class="px-3 py-2.5 rounded-xl bg-surfaceElevated hover:bg-slate-800 active:scale-[0.98] border border-borderSubtle text-slate-200 font-bold text-xs sm:text-sm transition cursor-pointer"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Trophy Muscle PF + Core Tracker
+     * Self-contained client-side tracker with LocalStorage persistence,
+     * 8-week Planet Fitness 5-day split, interactive set logging, rest timer,
+     * Cardio & Recovery tracking, and CSV export.
+     */
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'trophy_muscle_pf_core_tracker_v1';
+      const TOTAL_WEEKS = 8;
+
+      // Exact 5-day Planet Fitness + Core schedule
+      const SCHEDULE = [
+        {
+          id: 'mon',
+          tabLabel: 'Mon: Upper + Core',
+          shortTab: 'Mon',
+          badge: 'Day 1 • Upper Body + Anti-Rotation Core',
+          timeEstimate: '~53 mins • Pure Lifting + Core',
+          notes: 'Keep rest ~60s (75–90s on compounds). Pairs pushing/pulling with Pallof press and suitcase carries.',
+          exercises: [
+            { id: 'mon_db_bench', name: 'Dumbbell Bench Press', equipment: 'Flat Bench / Dumbbells', sets: 3, targetReps: '8 – 10' },
+            { id: 'mon_assisted_pullup', name: 'Assisted Wide-Grip Pull-Up', equipment: 'Assisted Pull-Up / Cable', sets: 3, targetReps: '6 – 8' },
+            { id: 'mon_chest_row', name: 'Chest-Supported Machine Row', equipment: 'Row Machine / Cable', sets: 3, targetReps: '10 – 12' },
+            { id: 'mon_push_press', name: 'Single-Arm Dumbbell Push Press', equipment: 'Dumbbells', sets: 3, targetReps: '10 – 12 / side' },
+            { id: 'mon_decline_pushup', name: 'Decline Push-Up', equipment: 'Bench / Bodyweight', sets: 3, targetReps: '10 – 15' },
+            { id: 'mon_face_pull', name: 'Cable Face Pull', equipment: 'Cable Station (Rope)', sets: 2, targetReps: '12 – 15' },
+            { id: 'mon_pallof_press', name: 'Core: Cable Pallof Press', equipment: 'Cable Station (D-Handle)', sets: 3, targetReps: '12 / side' },
+            { id: 'mon_suitcase_carry', name: 'Core: Dumbbell Suitcase Carry', equipment: 'Heavy Dumbbell', sets: 3, targetReps: '30–40s / side' },
+          ],
+        },
+        {
+          id: 'tue',
+          tabLabel: 'Tue: Lower + Core',
+          shortTab: 'Tue',
+          badge: 'Day 2 • Lower Body + Anterior Core',
+          timeEstimate: '~53 mins • Pure Lifting + Core',
+          notes: 'Quad and hamstring focus paired with weighted cable crunches and decline sit-ups.',
+          exercises: [
+            { id: 'tue_front_squat', name: 'Smith Machine Front Squat', equipment: 'Smith Machine', sets: 3, targetReps: '6 – 8' },
+            { id: 'tue_db_rdl', name: 'Dumbbell Romanian Deadlift', equipment: 'Dumbbells', sets: 3, targetReps: '8 – 10' },
+            { id: 'tue_bulgarian_split', name: 'Bulgarian Split Squat', equipment: 'Bench / Dumbbells', sets: 3, targetReps: '8 – 10 / leg' },
+            { id: 'tue_leg_curl', name: 'Seated or Lying Leg Curl', equipment: 'Leg Curl Machine', sets: 3, targetReps: '10 – 12' },
+            { id: 'tue_calf_raise', name: 'Standing Smith Machine Calf Raise', equipment: 'Smith Machine', sets: 2, targetReps: '15 – 20' },
+            { id: 'tue_rope_crunch', name: 'Core: Kneeling Cable Rope Crunch', equipment: 'Cable Station (Rope)', sets: 3, targetReps: '12 – 15' },
+            { id: 'tue_decline_situp', name: 'Core: Weighted Decline Sit-Up', equipment: 'Decline Bench / Plate or DB', sets: 3, targetReps: '12 – 15' },
+          ],
+        },
+        {
+          id: 'wed',
+          tabLabel: 'Wed: Upper + Cardio',
+          shortTab: 'Wed',
+          badge: 'Day 3 • Upper Hypertrophy + Core + Cardio',
+          timeEstimate: '~55 mins • ~35m Lift + 20m Cardio',
+          notes: 'Finish lifting and hanging leg raises in ~35 minutes, then head straight into 20 minutes of Zone 2/3 cardio.',
+          cardioFinisher: {
+            title: 'Wednesday Cardio Finisher (20 Minutes)',
+            detail: 'StairMaster or Steep Incline Treadmill Walk (12–15% incline at 3.0–3.5 mph) in steady Zone 2/3.',
+          },
+          exercises: [
+            { id: 'wed_incline_press', name: 'Incline Smith Machine Press', equipment: 'Smith Machine / Incline Bench', sets: 3, targetReps: '10 – 12' },
+            { id: 'wed_plank_row', name: 'One-Arm Dumbbell Plank Row', equipment: 'Bench / Dumbbells', sets: 3, targetReps: '10 – 12 / side' },
+            { id: 'wed_assisted_dip', name: 'Assisted Triceps Dip', equipment: 'Assisted Dip Station', sets: 3, targetReps: '8 – 10' },
+            { id: 'wed_wide_curl', name: 'Split-Stance Wide Dumbbell Curl', equipment: 'Dumbbells', sets: 3, targetReps: '10 – 12 / arm' },
+            { id: 'wed_hanging_leg_raise', name: 'Core: Hanging Leg Raise', equipment: "Pull-Up / Dip Tower", sets: 3, targetReps: '10 – 15' },
+          ],
+        },
+        {
+          id: 'fri',
+          tabLabel: 'Fri: Lower + Core',
+          shortTab: 'Fri',
+          badge: 'Day 4 • Lower Body, Posterior + Rotational Core',
+          timeEstimate: '~55 mins • ~47m Lift + ~8m Core',
+          notes: 'Posterior chain strength and hip thrusts followed by cable woodchoppers and rollouts.',
+          exercises: [
+            { id: 'fri_smith_dl', name: 'Smith Machine Deadlift', equipment: 'Smith Machine', sets: 3, targetReps: '6 – 8' },
+            { id: 'fri_squat_shrug', name: 'Dumbbell Squat to Shrug', equipment: 'Dumbbells', sets: 3, targetReps: '10 – 12' },
+            { id: 'fri_lat_lunge_press', name: 'Lateral Lunge to Overhead Press', equipment: 'Dumbbells', sets: 3, targetReps: '10 / side' },
+            { id: 'fri_hip_thrust', name: 'Smith Machine Hip Thrust', equipment: 'Smith Machine / Bench', sets: 3, targetReps: '12 – 15' },
+            { id: 'fri_woodchopper', name: 'Core: Cable Woodchopper', equipment: 'Cable Station', sets: 3, targetReps: '12 / side' },
+            { id: 'fri_rollout', name: 'Core: Ab Wheel or Stability Ball Rollout', equipment: 'Mat / Ab Wheel or Ball', sets: 3, targetReps: '10 – 12' },
+          ],
+        },
+        {
+          id: 'sat',
+          tabLabel: 'Sat: Full + HIIT',
+          shortTab: 'Sat',
+          badge: 'Day 5 • Full Body Circuit + HIIT Cardio',
+          timeEstimate: '~55 mins • ~35m Circuit + 20m HIIT',
+          notes: 'High-output conditioning circuit followed by 20 minutes of interval cardio.',
+          cardioFinisher: {
+            title: 'Saturday Cardio Finisher (20 Minutes)',
+            detail: 'Rowing machine, air bike, or treadmill sprint intervals (1 min hard / 1 min easy × 10 rounds).',
+          },
+          exercises: [
+            { id: 'sat_thruster', name: 'Dumbbell Thruster', equipment: 'Dumbbells', sets: 4, targetReps: '10' },
+            { id: 'sat_squat_face_pull', name: 'Cable Squat to Face Pull', equipment: 'Cable Station (Rope)', sets: 4, targetReps: '30s ON / 30s OFF' },
+            { id: 'sat_t_pushup', name: 'Dumbbell T-Push-Up', equipment: 'Dumbbells', sets: 4, targetReps: '30s ON / 30s OFF' },
+            { id: 'sat_burpee_snatch', name: 'Military Burpee with Dumbbell Snatch', equipment: 'Light Dumbbells', sets: 6, targetReps: '20s ON / 10s OFF' },
+          ],
+        },
+      ];
+
+      // Cardio & Recovery blocks tracked across all 8 weeks
+      const CARDIO_RECOVERY_ITEMS = [
+        {
+          id: 'wed_zone23',
+          dayTag: 'Wednesday Finisher',
+          title: '20m Zone 2/3 Cardio',
+          description: 'StairMaster or Steep Incline Treadmill Walk (12–15% incline at 3.0–3.5 mph) after Wednesday lifting.',
+        },
+        {
+          id: 'thu_recovery',
+          dayTag: 'Thursday',
+          title: 'Active Recovery / Mobility',
+          description: 'Off from the gym. Light walk, mobility/stretching, or optional home Pilates/Yoga session; hit 130–150g protein.',
+        },
+        {
+          id: 'sat_hiit',
+          dayTag: 'Saturday Finisher',
+          title: '20m HIIT Cardio',
+          description: 'Rowing machine, air bike, or treadmill sprint intervals (1 min hard / 1 min easy × 10 rounds).',
+        },
+      ];
+
+      // Default application state
+      function createDefaultState() {
+        return {
+          currentWeek: 1,
+          currentDayId: 'mon',
+          activeView: 'workout', // 'workout' | 'cardio'
+          // logs[week][exerciseId][setIndex] = { weight: '', reps: '', done: false }
+          logs: {},
+          // cardio[week][itemId] = 'Yes' | 'No' | 'Skipped' | null
+          cardio: {},
+        };
+      }
+
+      let state = loadState();
+      let pendingConfirmAction = null;
+
+      // Rest Timer State
+      let timerPreset = 60;
+      let timerRemaining = 60;
+      let timerRunning = false;
+      let timerIntervalId = null;
+
+      // DOM References
+      const weekSelect = document.getElementById('weekSelect');
+      const dayTabsEl = document.getElementById('dayTabs');
+      const cardioViewBtn = document.getElementById('cardioViewBtn');
+      const backToWorkoutBtn = document.getElementById('backToWorkoutBtn');
+      const workoutView = document.getElementById('workoutView');
+      const cardioView = document.getElementById('cardioView');
+
+      const dayBadge = document.getElementById('dayBadge');
+      const dayTimeBadge = document.getElementById('dayTimeBadge');
+      const dayTitle = document.getElementById('dayTitle');
+      const dayNotes = document.getElementById('dayNotes');
+      const dayProgressText = document.getElementById('dayProgressText');
+      const exercisesContainer = document.getElementById('exercisesContainer');
+      const dayCardioCallout = document.getElementById('dayCardioCallout');
+
+      const cardioWeekLabel = document.getElementById('cardioWeekLabel');
+      const cardioItemsContainer = document.getElementById('cardioItemsContainer');
+      const eightWeekOverview = document.getElementById('eightWeekOverview');
+
+      const timerDisplay = document.getElementById('timerDisplay');
+      const timerProgressBar = document.getElementById('timerProgressBar');
+      const timerToggleBtn = document.getElementById('timerToggleBtn');
+      const timerResetBtn = document.getElementById('timerResetBtn');
+      const presetButtons = document.querySelectorAll('.preset-btn');
+
+      const exportCsvBtn = document.getElementById('exportCsvBtn');
+      const resetWeekBtn = document.getElementById('resetWeekBtn');
+      const resetAllBtn = document.getElementById('resetAllBtn');
+      const confirmBar = document.getElementById('confirmBar');
+      const confirmMessage = document.getElementById('confirmMessage');
+      const confirmActionBtn = document.getElementById('confirmActionBtn');
+      const cancelActionBtn = document.getElementById('cancelActionBtn');
+
+      const statusBanner = document.getElementById('statusBanner');
+      const statusBannerText = document.getElementById('statusBannerText');
+      const dismissBannerBtn = document.getElementById('dismissBannerBtn');
+
+      // Load and validate state from LocalStorage
+      function loadState() {
+        const fallback = createDefaultState();
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return {
+            currentWeek: clampWeek(parsed.currentWeek),
+            currentDayId: SCHEDULE.some((d) => d.id === parsed.currentDayId) ? parsed.currentDayId : 'mon',
+            activeView: parsed.activeView === 'cardio' ? 'cardio' : 'workout',
+            logs: parsed.logs && typeof parsed.logs === 'object' ? parsed.logs : {},
+            cardio: parsed.cardio && typeof parsed.cardio === 'object' ? parsed.cardio : {},
+          };
+        } catch (err) {
+          console.error('Failed to load saved tracker state:', err);
+          return fallback;
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error('Failed to persist state to LocalStorage:', err);
+          showBanner('Warning: Could not save to browser storage.', 'warning');
+        }
+      }
+
+      function clampWeek(w) {
+        const num = Number(w);
+        if (!Number.isInteger(num) || num < 1) return 1;
+        if (num > TOTAL_WEEKS) return TOTAL_WEEKS;
+        return num;
+      }
+
+      function getSetRecord(week, exerciseId, setIdx) {
+        const wKey = String(week);
+        const setObj = state.logs?.[wKey]?.[exerciseId]?.[setIdx];
+        return {
+          weight: setObj && setObj.weight !== undefined ? String(setObj.weight) : '',
+          reps: setObj && setObj.reps !== undefined ? String(setObj.reps) : '',
+          done: Boolean(setObj && setObj.done),
+        };
+      }
+
+      function updateSetRecord(week, exerciseId, setIdx, patch) {
+        const wKey = String(week);
+        if (!state.logs[wKey]) state.logs[wKey] = {};
+        if (!state.logs[wKey][exerciseId]) state.logs[wKey][exerciseId] = {};
+        const current = getSetRecord(week, exerciseId, setIdx);
+        state.logs[wKey][exerciseId][setIdx] = {
+          ...current,
+          ...patch,
+        };
+        saveState();
+      }
+
+      function getCardioStatus(week, itemId) {
+        const wKey = String(week);
+        return state.cardio?.[wKey]?.[itemId] || null;
+      }
+
+      function setCardioStatus(week, itemId, status) {
+        const wKey = String(week);
+        if (!state.cardio[wKey]) state.cardio[wKey] = {};
+        state.cardio[wKey][itemId] = status;
+        saveState();
+      }
+
+      // Build readable summary of previous week's logged sets for an exercise
+      function getLastWeekSummary(week, exercise) {
+        if (week <= 1) {
+          return { text: 'Week 1 (Baseline)', hasData: false };
+        }
+        const prevWeek = week - 1;
+        const entries = [];
+        for (let i = 0; i < exercise.sets; i++) {
+          const rec = getSetRecord(prevWeek, exercise.id, i);
+          if (rec.weight !== '' || rec.reps !== '') {
+            const wLabel = rec.weight !== '' ? `${rec.weight} lb` : '—';
+            const rLabel = rec.reps !== '' ? `${rec.reps} reps` : '—';
+            entries.push(`S${i + 1}: ${wLabel} × ${rLabel}`);
+          }
+        }
+        if (entries.length === 0) {
+          return { text: `W${prevWeek}: No data logged`, hasData: false };
+        }
+        return { text: `W${prevWeek}: ${entries.join(' • ')}`, hasData: true };
+      }
+
+      // Inline Banner Notification
+      let bannerTimeout = null;
+      function showBanner(message, tone = 'info') {
+        statusBannerText.textContent = message;
+        statusBanner.className = 'mt-3 rounded-xl border px-4 py-2.5 text-xs sm:text-sm font-medium flex items-center justify-between gap-3';
+        if (tone === 'success') {
+          statusBanner.classList.add('bg-emerald-950/60', 'border-emerald-500/40', 'text-emerald-200');
+        } else if (tone === 'warning') {
+          statusBanner.classList.add('bg-amber-950/60', 'border-amber-500/40', 'text-amber-200');
+        } else {
+          statusBanner.classList.add('bg-sky-950/60', 'border-sky-500/40', 'text-sky-200');
+        }
+        statusBanner.classList.remove('hidden');
+
+        if (bannerTimeout) clearTimeout(bannerTimeout);
+        bannerTimeout = setTimeout(() => {
+          statusBanner.classList.add('hidden');
+        }, 3500);
+      }
+
+      dismissBannerBtn.addEventListener('click', () => {
+        statusBanner.classList.add('hidden');
+      });
+
+      // Populate Week Dropdown (Weeks 1–8)
+      function initWeekSelect() {
+        weekSelect.innerHTML = '';
+        for (let w = 1; w <= TOTAL_WEEKS; w++) {
+          const opt = document.createElement('option');
+          opt.value = String(w);
+          opt.textContent = `Week ${w} of ${TOTAL_WEEKS}`;
+          if (w === state.currentWeek) opt.selected = true;
+          weekSelect.appendChild(opt);
+        }
+      }
+
+      // Render Day Tabs
+      function renderDayTabs() {
+        dayTabsEl.innerHTML = '';
+        SCHEDULE.forEach((day) => {
+          const isActive = state.activeView === 'workout' && day.id === state.currentDayId;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className =
+            'shrink-0 px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ' +
+            (isActive
+              ? 'bg-sky-400 text-slate-950 border-sky-300 shadow-sm'
+              : 'bg-surface text-slate-300 border-borderSubtle hover:bg-surfaceElevated hover:text-white');
+          btn.innerHTML = `<span class="hidden sm:inline">${day.tabLabel}</span><span class="sm:hidden">${day.tabLabel}</span>`;
+          btn.addEventListener('click', () => {
+            state.currentDayId = day.id;
+            state.activeView = 'workout';
+            hideConfirmBar();
+            saveState();
+            renderAll();
+          });
+          dayTabsEl.appendChild(btn);
+        });
+      }
+
+      // Render Active View (Workout vs Cardio & Recovery)
+      function renderAll() {
+        weekSelect.value = String(state.currentWeek);
+        renderDayTabs();
+
+        if (state.activeView === 'cardio') {
+          workoutView.classList.add('hidden');
+          cardioView.classList.remove('hidden');
+          renderCardioView();
+        } else {
+          cardioView.classList.add('hidden');
+          workoutView.classList.remove('hidden');
+          renderWorkoutView();
+        }
+      }
+
+      // Render Current Day's Lifting & Core Exercises
+      function renderWorkoutView() {
+        const day = SCHEDULE.find((d) => d.id === state.currentDayId) || SCHEDULE[0];
+        dayBadge.textContent = day.badge;
+        dayTimeBadge.textContent = day.timeEstimate;
+        dayTitle.textContent = `${day.tabLabel} — Week ${state.currentWeek}`;
+        dayNotes.textContent = day.notes;
+
+        let totalSets = 0;
+        let completedSets = 0;
+
+        exercisesContainer.innerHTML = '';
+
+        day.exercises.forEach((ex) => {
+          totalSets += ex.sets;
+          const lastWeekInfo = getLastWeekSummary(state.currentWeek, ex);
+
+          // Count completed sets for this exercise
+          let exDoneCount = 0;
+          for (let s = 0; s < ex.sets; s++) {
+            if (getSetRecord(state.currentWeek, ex.id, s).done) {
+              exDoneCount++;
+              completedSets++;
+            }
+          }
+
+          const card = document.createElement('article');
+          card.className = 'bg-surface border border-borderSubtle rounded-2xl p-3.5 sm:p-4 shadow-sm';
+
+          // Exercise Header
+          const headerHtml = `
+            <div class="flex flex-col gap-2 pb-3 border-b border-borderSubtle/80">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <h3 class="text-base font-bold text-white leading-snug">${escapeHtml(ex.name)}</h3>
+                  <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(ex.equipment)}</p>
+                </div>
+                <div class="text-right shrink-0">
+                  <span class="inline-block text-xs font-extrabold px-2.5 py-1 rounded-lg bg-surfaceElevated text-sky-300 border border-borderSubtle">
+                    ${ex.sets} × ${escapeHtml(ex.targetReps)}
+                  </span>
+                  <div class="text-[11px] text-slate-400 mt-1 font-medium">${exDoneCount}/${ex.sets} done</div>
+                </div>
+              </div>
+
+              <!-- Automatic Last Week Reference Badge -->
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-lg ${
+                  lastWeekInfo.hasData
+                    ? 'bg-amber-500/10 text-amber-300 border border-amber-500/30'
+                    : 'bg-slate-800/80 text-slate-400 border border-slate-700/60'
+                }">
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span>${escapeHtml(lastWeekInfo.text)}</span>
+                </span>
+              </div>
+            </div>
+          `;
+
+          // Column Labels for Set Rows
+          const colsHeaderHtml = `
+            <div class="grid grid-cols-12 gap-1.5 sm:gap-2 items-center text-[11px] font-bold uppercase tracking-wider text-slate-400 mt-3 mb-1.5 px-1">
+              <div class="col-span-2">Set</div>
+              <div class="col-span-3">Weight</div>
+              <div class="col-span-2">Reps</div>
+              <div class="col-span-3 text-center">Prev</div>
+              <div class="col-span-2 text-right">Done</div>
+            </div>
+          `;
+
+          // Set Rows (1..ex.sets)
+          const rowsWrapper = document.createElement('div');
+          rowsWrapper.className = 'space-y-2';
+
+          for (let s = 0; s < ex.sets; s++) {
+            const rec = getSetRecord(state.currentWeek, ex.id, s);
+            const hasPrevSet = s > 0;
+            const prevSetRec = hasPrevSet ? getSetRecord(state.currentWeek, ex.id, s - 1) : null;
+            const canCopyPrev = hasPrevSet && (prevSetRec.weight !== '' || prevSetRec.reps !== '');
+
+            const row = document.createElement('div');
+            row.className =
+              'grid grid-cols-12 gap-1.5 sm:gap-2 items-center rounded-xl p-1.5 border transition ' +
+              (rec.done
+                ? 'bg-emerald-950/25 border-emerald-500/40'
+                : 'bg-surfaceElevated/60 border-borderSubtle/70');
+
+            // Set label
+            const setCell = document.createElement('div');
+            setCell.className = 'col-span-2 pl-1 font-bold text-xs sm:text-sm text-slate-200';
+            setCell.textContent = `Set ${s + 1}`;
+
+            // Weight input (lbs)
+            const weightCell = document.createElement('div');
+            weightCell.className = 'col-span-3';
+            const weightInput = document.createElement('input');
+            weightInput.type = 'number';
+            weightInput.inputMode = 'decimal';
+            weightInput.step = 'any';
+            weightInput.min = '0';
+            weightInput.placeholder = 'lbs';
+            weightInput.value = rec.weight;
+            weightInput.setAttribute('aria-label', `${ex.name} Set ${s + 1} Weight in lbs`);
+            weightInput.className =
+              'w-full bg-canvas border border-borderSubtle focus:border-sky-400 focus:outline-none rounded-lg px-2 py-2.5 text-sm font-semibold text-white placeholder-slate-500 text-center';
+            weightInput.addEventListener('input', (e) => {
+              updateSetRecord(state.currentWeek, ex.id, s, { weight: e.target.value });
+            });
+            weightCell.appendChild(weightInput);
+
+            // Reps input
+            const repsCell = document.createElement('div');
+            repsCell.className = 'col-span-2';
+            const repsInput = document.createElement('input');
+            repsInput.type = 'number';
+            repsInput.inputMode = 'numeric';
+            repsInput.min = '0';
+            repsInput.placeholder = 'reps';
+            repsInput.value = rec.reps;
+            repsInput.setAttribute('aria-label', `${ex.name} Set ${s + 1} Reps`);
+            repsInput.className =
+              'w-full bg-canvas border border-borderSubtle focus:border-sky-400 focus:outline-none rounded-lg px-1.5 py-2.5 text-sm font-semibold text-white placeholder-slate-500 text-center';
+            repsInput.addEventListener('input', (e) => {
+              updateSetRecord(state.currentWeek, ex.id, s, { reps: e.target.value });
+            });
+            repsCell.appendChild(repsInput);
+
+            // Copy Prev Set button
+            const copyCell = document.createElement('div');
+            copyCell.className = 'col-span-3 flex justify-center';
+            const copyBtn = document.createElement('button');
+            copyBtn.type = 'button';
+            copyBtn.disabled = !hasPrevSet;
+            copyBtn.title = hasPrevSet
+              ? `Copy Set ${s} (${prevSetRec.weight || '—'} lbs × ${prevSetRec.reps || '—'} reps)`
+              : 'No earlier set in this exercise';
+            copyBtn.className =
+              'w-full py-2.5 px-1.5 rounded-lg text-[11px] font-bold border transition ' +
+              (canCopyPrev
+                ? 'bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border-sky-500/40 cursor-pointer active:scale-[0.98]'
+                : hasPrevSet
+                  ? 'bg-slate-800/60 text-slate-500 border-slate-700/60 cursor-not-allowed'
+                  : 'bg-slate-900/40 text-slate-600 border-slate-800/60 cursor-not-allowed');
+            copyBtn.textContent = hasPrevSet ? `Copy S${s}` : '—';
+            copyBtn.addEventListener('click', () => {
+              const latestPrev = getSetRecord(state.currentWeek, ex.id, s - 1);
+              updateSetRecord(state.currentWeek, ex.id, s, {
+                weight: latestPrev.weight,
+                reps: latestPrev.reps,
+              });
+              renderWorkoutView();
+              showBanner(`Copied Set ${s} values into Set ${s + 1}.`, 'info');
+            });
+            copyCell.appendChild(copyBtn);
+
+            // Done toggle button
+            const doneCell = document.createElement('div');
+            doneCell.className = 'col-span-2 flex justify-end';
+            const doneBtn = document.createElement('button');
+            doneBtn.type = 'button';
+            doneBtn.setAttribute('aria-pressed', String(rec.done));
+            doneBtn.setAttribute('aria-label', `Mark ${ex.name} Set ${s + 1} done`);
+            doneBtn.className =
+              'w-full min-h-[42px] rounded-lg font-extrabold text-xs flex items-center justify-center border transition cursor-pointer active:scale-[0.97] ' +
+              (rec.done
+                ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-sm'
+                : 'bg-canvas hover:bg-slate-800 text-slate-300 border-borderSubtle');
+            doneBtn.innerHTML = rec.done
+              ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`
+              : 'Done';
+            doneBtn.addEventListener('click', () => {
+              const nextDone = !rec.done;
+              updateSetRecord(state.currentWeek, ex.id, s, { done: nextDone });
+              renderWorkoutView();
+            });
+            doneCell.appendChild(doneBtn);
+
+            row.appendChild(setCell);
+            row.appendChild(weightCell);
+            row.appendChild(repsCell);
+            row.appendChild(copyCell);
+            row.appendChild(doneCell);
+            rowsWrapper.appendChild(row);
+          }
+
+          card.innerHTML = headerHtml + colsHeaderHtml;
+          card.appendChild(rowsWrapper);
+          exercisesContainer.appendChild(card);
+        });
+
+        dayProgressText.textContent = `${completedSets} / ${totalSets}`;
+
+        // Show Wed / Sat 20m cardio finisher callout if applicable
+        if (day.cardioFinisher) {
+          const linkedItemId = day.id === 'wed' ? 'wed_zone23' : 'sat_hiit';
+          const currentStatus = getCardioStatus(state.currentWeek, linkedItemId) || 'Unlogged';
+          dayCardioCallout.classList.remove('hidden');
+          dayCardioCallout.innerHTML = `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-sky-400">Included Cardio Block</span>
+                <h3 class="text-base font-bold text-white mt-0.5">${escapeHtml(day.cardioFinisher.title)}</h3>
+                <p class="text-xs sm:text-sm text-slate-300 mt-1">${escapeHtml(day.cardioFinisher.detail)}</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-surfaceElevated text-slate-200 border border-borderSubtle">
+                  Status: ${escapeHtml(currentStatus)}
+                </span>
+                <button
+                  type="button"
+                  id="jumpToCardioBtn"
+                  class="px-3 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-300 text-xs font-bold transition cursor-pointer"
+                >
+                  Log Status →
+                </button>
+              </div>
+            </div>
+          `;
+          document.getElementById('jumpToCardioBtn').addEventListener('click', () => {
+            state.activeView = 'cardio';
+            saveState();
+            renderAll();
+          });
+        } else {
+          dayCardioCallout.classList.add('hidden');
+          dayCardioCallout.innerHTML = '';
+        }
+      }
+
+      // Render Cardio & Recovery View
+      function renderCardioView() {
+        cardioWeekLabel.textContent = `Week ${state.currentWeek} of ${TOTAL_WEEKS}`;
+        cardioItemsContainer.innerHTML = '';
+
+        const statuses = ['Yes', 'No', 'Skipped'];
+
+        CARDIO_RECOVERY_ITEMS.forEach((item) => {
+          const selected = getCardioStatus(state.currentWeek, item.id);
+          const box = document.createElement('div');
+          box.className = 'bg-surface border border-borderSubtle rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4';
+
+          const infoDiv = document.createElement('div');
+          infoDiv.className = 'min-w-0';
+          infoDiv.innerHTML = `
+            <span class="text-[11px] font-bold uppercase tracking-wider text-sky-400">${escapeHtml(item.dayTag)}</span>
+            <h3 class="text-base font-bold text-white mt-0.5">${escapeHtml(item.title)}</h3>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">${escapeHtml(item.description)}</p>
+          `;
+
+          const btnGroup = document.createElement('div');
+          btnGroup.className = 'flex items-center gap-2 shrink-0';
+
+          statuses.forEach((st) => {
+            const isSelected = selected === st;
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = st;
+            b.setAttribute('aria-pressed', String(isSelected));
+
+            let styleClass = 'bg-surfaceElevated text-slate-300 border-borderSubtle hover:bg-slate-800';
+            if (isSelected) {
+              if (st === 'Yes') styleClass = 'bg-emerald-500 text-slate-950 border-emerald-400 font-extrabold';
+              else if (st === 'No') styleClass = 'bg-rose-500 text-white border-rose-400 font-extrabold';
+              else styleClass = 'bg-amber-400 text-slate-950 border-amber-300 font-extrabold';
+            }
+
+            b.className = `px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer active:scale-[0.98] ${styleClass}`;
+            b.addEventListener('click', () => {
+              // Tapping already-selected status clears it
+              const nextVal = selected === st ? null : st;
+              setCardioStatus(state.currentWeek, item.id, nextVal);
+              renderCardioView();
+            });
+            btnGroup.appendChild(b);
+          });
+
+          box.appendChild(infoDiv);
+          box.appendChild(btnGroup);
+          cardioItemsContainer.appendChild(box);
+        });
+
+        // 8-Week Completion Overview
+        eightWeekOverview.innerHTML = '';
+        for (let w = 1; w <= TOTAL_WEEKS; w++) {
+          let yesCount = 0;
+          CARDIO_RECOVERY_ITEMS.forEach((item) => {
+            if (getCardioStatus(w, item.id) === 'Yes') yesCount++;
+          });
+          const isCurrent = w === state.currentWeek;
+          const tile = document.createElement('button');
+          tile.type = 'button';
+          tile.className =
+            'text-left rounded-xl p-3 border transition cursor-pointer ' +
+            (isCurrent
+              ? 'bg-sky-500/15 border-sky-400 text-white'
+              : 'bg-surfaceElevated/70 border-borderSubtle text-slate-300 hover:border-slate-500');
+          tile.innerHTML = `
+            <div class="text-xs font-bold">Week ${w}</div>
+            <div class="text-sm font-extrabold mt-0.5 ${yesCount === 3 ? 'text-emerald-400' : 'text-sky-300'}">${yesCount} / 3 Completed</div>
+          `;
+          tile.addEventListener('click', () => {
+            state.currentWeek = w;
+            saveState();
+            renderAll();
+          });
+          eightWeekOverview.appendChild(tile);
+        }
+      }
+
+      // Rest Timer Logic
+      function formatSeconds(sec) {
+        const safe = Math.max(0, Math.floor(sec));
+        const mins = Math.floor(safe / 60);
+        const rem = safe % 60;
+        return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+      }
+
+      function updateTimerUI() {
+        timerDisplay.textContent = formatSeconds(timerRemaining);
+        const pct = timerPreset > 0 ? Math.max(0, Math.min(100, (timerRemaining / timerPreset) * 100)) : 0;
+        timerProgressBar.style.width = `${pct}%`;
+
+        if (timerRemaining === 0) {
+          timerProgressBar.className = 'h-full bg-emerald-400 transition-all duration-300';
+          timerDisplay.className = 'text-lg sm:text-xl font-extrabold tabular-nums text-emerald-400 leading-tight';
+        } else if (timerRunning) {
+          timerProgressBar.className = 'h-full bg-sky-400 transition-all duration-300';
+          timerDisplay.className = 'text-lg sm:text-xl font-extrabold tabular-nums text-sky-300 leading-tight';
+        } else {
+          timerProgressBar.className = 'h-full bg-sky-400/70 transition-all duration-300';
+          timerDisplay.className = 'text-lg sm:text-xl font-extrabold tabular-nums text-white leading-tight';
+        }
+
+        timerToggleBtn.textContent = timerRunning ? 'Pause' : 'Start';
+        timerToggleBtn.className =
+          'px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm transition cursor-pointer active:scale-[0.98] ' +
+          (timerRunning
+            ? 'bg-amber-400 hover:bg-amber-300 text-slate-950'
+            : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950');
+
+        presetButtons.forEach((btn) => {
+          const p = Number(btn.getAttribute('data-preset'));
+          const active = p === timerPreset;
+          btn.className =
+            'preset-btn px-2.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ' +
+            (active
+              ? 'bg-sky-500/20 text-sky-300 border-sky-400/60'
+              : 'bg-surfaceElevated text-slate-300 border-borderSubtle hover:border-slate-500');
+        });
+      }
+
+      function setTimerPreset(seconds) {
+        stopTimer();
+        timerPreset = seconds;
+        timerRemaining = seconds;
+        updateTimerUI();
+      }
+
+      function startTimer() {
+        if (timerRunning) return;
+        if (timerRemaining <= 0) {
+          timerRemaining = timerPreset;
+        }
+        timerRunning = true;
+        updateTimerUI();
+
+        timerIntervalId = setInterval(() => {
+          timerRemaining -= 1;
+          if (timerRemaining <= 0) {
+            timerRemaining = 0;
+            stopTimer();
+            showBanner('Rest timer complete — time for your next set!', 'success');
+          } else {
+            updateTimerUI();
+          }
+        }, 1000);
+      }
+
+      function stopTimer() {
+        timerRunning = false;
+        if (timerIntervalId) {
+          clearInterval(timerIntervalId);
+          timerIntervalId = null;
+        }
+        updateTimerUI();
+      }
+
+      presetButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sec = Number(btn.getAttribute('data-preset'));
+          setTimerPreset(sec);
+        });
+      });
+
+      timerToggleBtn.addEventListener('click', () => {
+        if (timerRunning) stopTimer();
+        else startTimer();
+      });
+
+      timerResetBtn.addEventListener('click', () => {
+        stopTimer();
+        timerRemaining = timerPreset;
+        updateTimerUI();
+      });
+
+      // CSV Export across all 8 weeks
+      function exportToCsv() {
+        try {
+          const rows = [
+            ['Week', 'Day', 'Exercise', 'PF Equipment', 'Target Sets', 'Target Reps', 'Set #', 'Weight (lbs)', 'Reps Completed', 'Done'],
+          ];
+
+          for (let w = 1; w <= TOTAL_WEEKS; w++) {
+            SCHEDULE.forEach((day) => {
+              day.exercises.forEach((ex) => {
+                for (let s = 0; s < ex.sets; s++) {
+                  const rec = getSetRecord(w, ex.id, s);
+                  rows.push([
+                    `Week ${w}`,
+                    day.tabLabel,
+                    ex.name,
+                    ex.equipment,
+                    ex.sets,
+                    ex.targetReps,
+                    `Set ${s + 1}`,
+                    rec.weight,
+                    rec.reps,
+                    rec.done ? 'Yes' : 'No',
+                  ]);
+                }
+              });
+            });
+          }
+
+          // Append Cardio & Recovery rows
+          rows.push([]);
+          rows.push(['Week', 'Cardio & Recovery Item', 'Status']);
+          for (let w = 1; w <= TOTAL_WEEKS; w++) {
+            CARDIO_RECOVERY_ITEMS.forEach((item) => {
+              rows.push([`Week ${w}`, item.title, getCardioStatus(w, item.id) || 'Unlogged']);
+            });
+          }
+
+          const csvContent = rows
+            .map((r) => r.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
+            .join('\n');
+
+          const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = 'Trophy_Muscle_PF_Core_8Week_Log.csv';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+
+          showBanner('Exported 8-week workout & cardio CSV.', 'success');
+        } catch (err) {
+          console.error('CSV export error:', err);
+          showBanner('Could not export CSV file.', 'warning');
+        }
+      }
+
+      // Confirmation Flow (no browser confirm())
+      function requestConfirmation(message, actionFn) {
+        pendingConfirmAction = actionFn;
+        confirmMessage.textContent = message;
+        confirmBar.classList.remove('hidden');
+      }
+
+      function hideConfirmBar() {
+        pendingConfirmAction = null;
+        confirmBar.classList.add('hidden');
+      }
+
+      confirmActionBtn.addEventListener('click', () => {
+        if (typeof pendingConfirmAction === 'function') {
+          pendingConfirmAction();
+        }
+        hideConfirmBar();
+      });
+
+      cancelActionBtn.addEventListener('click', () => {
+        hideConfirmBar();
+      });
+
+      resetWeekBtn.addEventListener('click', () => {
+        const w = state.currentWeek;
+        requestConfirmation(
+          `Reset all logged sets and cardio status for Week ${w}?`,
+          () => {
+            delete state.logs[String(w)];
+            delete state.cardio[String(w)];
+            saveState();
+            renderAll();
+            showBanner(`Week ${w} logs cleared.`, 'info');
+          }
+        );
+      });
+
+      resetAllBtn.addEventListener('click', () => {
+        requestConfirmation(
+          'Reset ALL logged data across all 8 weeks? This cannot be undone.',
+          () => {
+            const fresh = createDefaultState();
+            fresh.currentWeek = state.currentWeek;
+            fresh.currentDayId = state.currentDayId;
+            state = fresh;
+            saveState();
+            renderAll();
+            showBanner('All 8-week logs have been reset.', 'info');
+          }
+        );
+      });
+
+      // Event Listeners
+      weekSelect.addEventListener('change', (e) => {
+        state.currentWeek = clampWeek(e.target.value);
+        hideConfirmBar();
+        saveState();
+        renderAll();
+      });
+
+      cardioViewBtn.addEventListener('click', () => {
+        state.activeView = state.activeView === 'cardio' ? 'workout' : 'cardio';
+        hideConfirmBar();
+        saveState();
+        renderAll();
+      });
+
+      backToWorkoutBtn.addEventListener('click', () => {
+        state.activeView = 'workout';
+        saveState();
+        renderAll();
+      });
+
+      exportCsvBtn.addEventListener('click', exportToCsv);
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // Initialize App
+      initWeekSelect();
+      updateTimerUI();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
