@@ -37,13 +37,18 @@ main{max-width:720px;margin:0 auto;padding:14px}
 .prog{background:#334155;border-radius:10px;padding:8px 12px;text-align:center;flex-shrink:0}
 .prog small{display:block;font-size:10px;color:#94a3b8;text-transform:uppercase}
 .prog strong{font-size:16px;color:#34d399}
-.ex-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}
-.ex-select{width:100%;background:#0f172a;border:1px solid #475569;border-radius:9px;padding:7px 9px;font-size:14px;font-weight:800;color:#fff;margin-bottom:4px}
+.ex-top-row{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.ex-select{flex:1;min-width:0;background:#0f172a;border:1px solid #475569;border-radius:9px;padding:7px 9px;font-size:13px;font-weight:800;color:#fff}
 .ex-select:focus{outline:none;border-color:#10b981}
-.custom-inp{width:100%;background:#0f172a;border:1px solid #10b981;border-radius:8px;padding:6px 9px;font-size:13px;font-weight:700;margin-bottom:5px}
+.rest-select{background:#0f172a;border:1px solid #475569;border-radius:9px;padding:7px 6px;font-size:12px;font-weight:800;color:#38bdf8;flex-shrink:0}
+.custom-inp{width:100%;background:#0f172a;border:1px solid #10b981;border-radius:8px;padding:6px 9px;font-size:13px;font-weight:700;margin-bottom:6px}
+.ex-sub-row{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:9px}
 .ex-meta{font-size:12px;color:#94a3b8}
+.ex-tags{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .pill{font-size:11px;font-weight:700;padding:3px 8px;border-radius:7px;background:#0f172a;color:#94a3b8;white-space:nowrap}
 .pill.prev{color:#fcd34d;border:1px solid #334155}
+.vid-link{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:800;padding:3px 8px;border-radius:7px;background:#0284c72b;border:1px solid #0284c766;color:#7dd3fc;text-decoration:none}
+.vid-link:active{opacity:.75}
 .set-row{display:flex;align-items:center;gap:6px;padding:7px;border-radius:10px;border:1px solid #334155;background:#0f172a99;margin-bottom:7px}
 .set-row.done{background:#064e3b55;border-color:#10b98166}
 .set-lbl{width:42px;font-size:12px;font-weight:700;color:#94a3b8;padding-left:2px}
@@ -57,6 +62,7 @@ input[type=number]:focus{outline:none;border-color:#10b981}
 .btn-green{background:#059669;border-color:#059669;color:#fff}
 .btn-red{background:#4c0519;border-color:#881337;color:#fda4af}
 .btn-sky{background:#0284c7;border-color:#0284c7;color:#fff}
+.btn-add{width:100%;padding:11px;border-radius:12px;border:1px dashed #475569;background:#1e293b88;color:#7dd3fc;font-size:13px;font-weight:800;margin-bottom:12px;cursor:pointer}
 .c-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:8px}
 .c-box{background:#0f172a99;border:1px solid #334155;border-radius:9px;padding:8px}
 .c-box span{display:block;font-size:11px;font-weight:700;margin-bottom:5px;color:#38bdf8}
@@ -90,7 +96,7 @@ footer{position:fixed;bottom:0;inset-x:0;z-index:30;background:#0f172af5;backdro
   </div>
   <div class="wk-timer">
     <div class="wk-t-left">
-      <span class="wk-t-lbl" id="wTimerLbl">Workout Time</span>
+      <span class="wk-t-lbl" id="wTimerLbl">Total Workout</span>
       <span class="wk-t-val" id="wTimerDisp">00:00</span>
     </div>
     <div class="wk-t-btns">
@@ -107,6 +113,7 @@ footer{position:fixed;bottom:0;inset-x:0;z-index:30;background:#0f172af5;backdro
       <div class="prog"><small id="dProgLbl">Sets Done</small><strong id="dProg">0 / 0</strong></div>
     </div>
     <div id="exList"></div>
+    <button type="button" class="btn-add hidden" id="addExBtn">+ Add Extra Exercise to This Day</button>
     <div class="card note hidden" id="cNote"></div>
   </div>
   <div id="cView" class="hidden">
@@ -119,7 +126,7 @@ footer{position:fixed;bottom:0;inset-x:0;z-index:30;background:#0f172af5;backdro
     </div>
   </div>
   <div class="card">
-    <div style="font-size:14px;font-weight:800" id="bkTitle">Backup &amp; Reset</div>
+    <div style="font-size:14px;font-weight:800">Backup &amp; Reset</div>
     <div class="sub">Saves automatically per profile to this browser.</div>
     <div class="foot-actions">
       <button type="button" class="btn btn-green" id="expBtn">Export CSV</button>
@@ -148,6 +155,38 @@ footer{position:fixed;bottom:0;inset-x:0;z-index:30;background:#0f172af5;backdro
   </div>
 </footer>
 <script>
+// home:true means available in Home Gym (and also shown in Planet Fitness); home:false means PF/Gym-only
+const EXTRA_POOL=[
+  {n:'Bench-Supported DB Hip Thrust',eq:'Flat Bench / DB',home:true},
+  {n:'Dumbbell Sumo Squat',eq:'Dumbbell',home:true},
+  {n:'Bench Leg Extension Attachment',eq:'Bench Leg Ext Bar',home:true},
+  {n:'Bench Leg Curl Attachment',eq:'Bench Leg Curl Bar',home:true},
+  {n:'Low-Anchor Band Standing Hip Abduction',eq:'Door Band (Low)',home:true},
+  {n:'Low-Anchor Band Inner-Thigh Adduction',eq:'Door Band (Low)',home:true},
+  {n:'Dumbbell Romanian Deadlift',eq:'Dumbbells',home:true},
+  {n:'Bulgarian Split Squat',eq:'Bench / DBs',home:true},
+  {n:'High-Anchor Band Lat Pulldown',eq:'Door Band (High)',home:true},
+  {n:'Chest-Supported Incline DB Row',eq:'Incline Bench / DBs',home:true},
+  {n:'High-Anchor Band Face Pull',eq:'Door Band (High)',home:true},
+  {n:'Dumbbell Bench Press',eq:'Flat Bench / DBs',home:true},
+  {n:'Incline Dumbbell Bench Press',eq:'Incline Bench / DBs',home:true},
+  {n:'Standing Dumbbell Lateral Raise',eq:'Dumbbells',home:true},
+  {n:'Incline Bench Dumbbell Curl',eq:'Incline Bench / DBs',home:true},
+  {n:'High-Anchor Band Triceps Pushdown',eq:'Door Band (High)',home:true},
+  {n:'Core: Mid-Anchor Band Pallof Press',eq:'Door Band (Mid)',home:true},
+  {n:'Core: Slow Dead Bug (Neck-Safe)',eq:'Mat / Bodyweight',home:true},
+  {n:'Core: Forearm Plank Hold',eq:'Mat / Bodyweight',home:true},
+  {n:'Smith Machine Front Squat',eq:'Smith Machine',home:false},
+  {n:'Smith Machine Hip Thrust',eq:'Smith / Bench',home:false},
+  {n:'Seated Hip Abduction Machine',eq:'PF Abductor',home:false},
+  {n:'Seated Hip Adduction Machine',eq:'PF Adductor',home:false},
+  {n:'Leg Extension Machine',eq:'PF Leg Ext',home:false},
+  {n:'Seated / Lying Leg Curl Machine',eq:'PF Leg Curl',home:false},
+  {n:'Wide-Grip Lat Pulldown Machine',eq:'PF Cable',home:false},
+  {n:'Chest-Supported Machine Row',eq:'PF Row Machine',home:false},
+  {n:'Cable Rope Face Pull',eq:'PF Cable',home:false}
+];
+
 const PROGRAMS={
   tim:{
     title:'Trophy Muscle',sub:'PF & Home Split • 60m Cap',defaultLoc:'pf',
@@ -160,208 +199,194 @@ const PROGRAMS={
     ],
     days:[
       {id:'mon',short:'Mon: Upper + Core',badge:'Monday',title:'Mon: Upper Body + Anti-Rotation Core',sub:'Pure Lifting + Core • ~53 mins',ex:[
-        {id:'m1',s:3,t:'8–10',r:75,pf:0,hm:0,opts:[
-          {n:'Dumbbell Bench Press',eq:'Flat Bench / DBs'},
-          {n:'Incline Dumbbell Bench Press',eq:'Incline Bench / DBs'},
-          {n:'Dumbbell Floor Press',eq:'Dumbbells / Mat'},
-          {n:'High-Anchor Band Chest Press',eq:'Door Band (High)'},
-          {n:'Smith Machine Flat Bench Press',eq:'Smith / Flat Bench'}
+        {id:'m1',s:3,t:'8–10',r:75,opts:[
+          {n:'Dumbbell Bench Press',eq:'Flat Bench / DBs',home:true},
+          {n:'Incline Dumbbell Bench Press',eq:'Incline Bench / DBs',home:true},
+          {n:'High-Anchor Band Chest Press',eq:'Door Band (High)',home:true},
+          {n:'Smith Machine Flat Bench Press',eq:'Smith / Flat Bench',home:false}
         ]},
-        {id:'m2',s:3,t:'6–8',r:75,pf:0,hm:1,opts:[
-          {n:'Assisted Wide-Grip Pull-Up',eq:'Assisted Station'},
-          {n:'High-Anchor Band Lat Pulldown',eq:'Door Band (High)'},
-          {n:'Lat Pulldown Machine',eq:'Cable Lat Station'},
-          {n:'Dumbbell Pullover on Bench',eq:'Flat Bench / DB'},
-          {n:'Single-Arm High Band Pulldown',eq:'Door Band (High)'}
+        {id:'m2',s:3,t:'6–8',r:75,opts:[
+          {n:'Assisted Wide-Grip Pull-Up',eq:'Assisted Station',home:false},
+          {n:'High-Anchor Band Lat Pulldown',eq:'Door Band (High)',home:true},
+          {n:'Dumbbell Pullover on Bench',eq:'Flat Bench / DB',home:true},
+          {n:'Single-Arm High Band Pulldown',eq:'Door Band (High)',home:true},
+          {n:'Lat Pulldown Machine',eq:'Cable Lat Station',home:false}
         ]},
-        {id:'m3',s:3,t:'10–12',r:60,pf:0,hm:1,opts:[
-          {n:'Chest-Supported Machine Row',eq:'Row Machine'},
-          {n:'Chest-Supported Incline DB Row',eq:'Incline Bench / DBs'},
-          {n:'Mid-Anchor Seated Band Row',eq:'Door Band (Mid)'},
-          {n:'Bent-Over Two-Arm DB Row',eq:'Dumbbells'},
-          {n:'Seated Cable Row',eq:'Cable Station'}
+        {id:'m3',s:3,t:'10–12',r:60,opts:[
+          {n:'Chest-Supported Machine Row',eq:'Row Machine',home:false},
+          {n:'Chest-Supported Incline DB Row',eq:'Incline Bench / DBs',home:true},
+          {n:'Mid-Anchor Seated Band Row',eq:'Door Band (Mid)',home:true},
+          {n:'Bent-Over Two-Arm DB Row',eq:'Dumbbells',home:true},
+          {n:'Seated Cable Row',eq:'Cable Station',home:false}
         ]},
-        {id:'m4',s:3,t:'10–12 / side',r:60,pf:0,hm:0,opts:[
-          {n:'Single-Arm Dumbbell Push Press',eq:'Dumbbells'},
-          {n:'Seated Dumbbell Shoulder Press',eq:'Incline Bench / DBs'},
-          {n:'Half-Kneeling Single-Arm DB Press',eq:'Dumbbells'},
-          {n:'Low-Anchor Band Shoulder Press',eq:'Door Band (Low)'},
-          {n:'Dumbbell Arnold Press',eq:'Bench / DBs'}
+        {id:'m4',s:3,t:'10–12 / side',r:60,opts:[
+          {n:'Single-Arm Dumbbell Push Press',eq:'Dumbbells',home:true},
+          {n:'Seated Dumbbell Shoulder Press',eq:'Incline Bench / DBs',home:true},
+          {n:'Low-Anchor Band Shoulder Press',eq:'Door Band (Low)',home:true},
+          {n:'Dumbbell Arnold Press',eq:'Bench / DBs',home:true}
         ]},
-        {id:'m5',s:3,t:'10–15',r:60,pf:0,hm:0,opts:[
-          {n:'Decline Push-Up',eq:'Bench / Bodyweight'},
-          {n:'Standard Floor Push-Up',eq:'Bodyweight'},
-          {n:'Incline Hands-on-Bench Push-Up',eq:'Flat Bench'},
-          {n:'Banded Push-Up',eq:'Resistance Band'},
-          {n:'Dumbbell Chest Fly',eq:'Flat Bench / DBs'}
+        {id:'m5',s:3,t:'10–15',r:60,opts:[
+          {n:'Decline Push-Up',eq:'Bench / Bodyweight',home:true},
+          {n:'Standard Floor Push-Up',eq:'Bodyweight',home:true},
+          {n:'Dumbbell Chest Fly',eq:'Flat Bench / DBs',home:true},
+          {n:'Banded Push-Up',eq:'Resistance Band',home:true}
         ]},
-        {id:'m6',s:2,t:'12–15',r:60,pf:0,hm:1,opts:[
-          {n:'Cable Face Pull',eq:'Cable (Rope)'},
-          {n:'High-Anchor Band Face Pull',eq:'Door Band (High)'},
-          {n:'Incline Bench DB Rear Delt Fly',eq:'Incline Bench / DBs'},
-          {n:'Bent-Over Dumbbell Rear Delt Fly',eq:'Dumbbells'},
-          {n:'Reverse Pec Deck Fly',eq:'Fly Machine'}
+        {id:'m6',s:2,t:'12–15',r:60,opts:[
+          {n:'Cable Face Pull',eq:'Cable (Rope)',home:false},
+          {n:'High-Anchor Band Face Pull',eq:'Door Band (High)',home:true},
+          {n:'Incline Bench DB Rear Delt Fly',eq:'Incline Bench / DBs',home:true},
+          {n:'Bent-Over Dumbbell Rear Delt Fly',eq:'Dumbbells',home:true},
+          {n:'Reverse Pec Deck Fly',eq:'Fly Machine',home:false}
         ]},
-        {id:'m7',s:3,t:'12 / side',r:60,pf:0,hm:1,opts:[
-          {n:'Core: Cable Pallof Press',eq:'Cable (D-Handle)'},
-          {n:'Core: Mid-Anchor Band Pallof Press',eq:'Door Band (Mid)'},
-          {n:'Core: Band Pallof Hold (20s/side)',eq:'Door Band (Mid)'},
-          {n:'Core: Plank Shoulder Tap',eq:'Mat / Bodyweight'},
-          {n:'Core: Dead Bug w/ Dumbbell Press',eq:'Mat / Dumbbell'}
+        {id:'m7',s:3,t:'12 / side',r:60,opts:[
+          {n:'Core: Cable Pallof Press',eq:'Cable (D-Handle)',home:false},
+          {n:'Core: Mid-Anchor Band Pallof Press',eq:'Door Band (Mid)',home:true},
+          {n:'Core: Plank Shoulder Tap',eq:'Mat / Bodyweight',home:true},
+          {n:'Core: Dead Bug w/ Dumbbell Press',eq:'Mat / Dumbbell',home:true}
         ]},
-        {id:'m8',s:3,t:'30–40s / side',r:60,pf:0,hm:0,opts:[
-          {n:'Core: Dumbbell Suitcase Carry',eq:'Heavy Dumbbell'},
-          {n:'Core: Single-Arm DB March in Place',eq:'Heavy Dumbbell'},
-          {n:'Core: Dumbbell Side Bend',eq:'Heavy Dumbbell'},
-          {n:'Core: Side Plank Hold',eq:'Mat / Bodyweight'}
+        {id:'m8',s:3,t:'30–40s / side',r:60,opts:[
+          {n:'Core: Dumbbell Suitcase Carry',eq:'Heavy Dumbbell',home:true},
+          {n:'Core: Single-Arm DB March in Place',eq:'Heavy Dumbbell',home:true},
+          {n:'Core: Side Plank Hold',eq:'Mat / Bodyweight',home:true}
         ]}
       ]},
       {id:'tue',short:'Tue: Lower + Core',badge:'Tuesday',title:'Tue: Lower Body Strength + Anterior Core',sub:'Pure Lifting + Core • ~53 mins',ex:[
-        {id:'t1',s:3,t:'6–8',r:90,pf:0,hm:1,opts:[
-          {n:'Smith Machine Front Squat',eq:'Smith Machine'},
-          {n:'Dumbbell Goblet Squat (Heels Elev.)',eq:'Heavy Dumbbell'},
-          {n:'Dual-Dumbbell Front Rack Squat',eq:'Dumbbells'},
-          {n:'Low-Anchor Band Front Squat',eq:'Door Band (Low)'},
-          {n:'Leg Press Machine',eq:'Leg Press'}
+        {id:'t1',s:3,t:'6–8',r:90,opts:[
+          {n:'Smith Machine Front Squat',eq:'Smith Machine',home:false},
+          {n:'Dumbbell Goblet Squat (Heels Elev.)',eq:'Heavy Dumbbell',home:true},
+          {n:'Dual-Dumbbell Front Rack Squat',eq:'Dumbbells',home:true},
+          {n:'Low-Anchor Band Front Squat',eq:'Door Band (Low)',home:true},
+          {n:'Leg Press Machine',eq:'Leg Press',home:false}
         ]},
-        {id:'t2',s:3,t:'8–10',r:75,pf:0,hm:0,opts:[
-          {n:'Dumbbell Romanian Deadlift',eq:'Dumbbells'},
-          {n:'B-Stance Dumbbell RDL',eq:'Dumbbells'},
-          {n:'Low-Anchor Band Pull-Through',eq:'Door Band (Low)'},
-          {n:'Smith Machine Romanian Deadlift',eq:'Smith Machine'}
+        {id:'t2',s:3,t:'8–10',r:75,opts:[
+          {n:'Dumbbell Romanian Deadlift',eq:'Dumbbells',home:true},
+          {n:'B-Stance Dumbbell RDL',eq:'Dumbbells',home:true},
+          {n:'Low-Anchor Band Pull-Through',eq:'Door Band (Low)',home:true},
+          {n:'Smith Machine Romanian Deadlift',eq:'Smith Machine',home:false}
         ]},
-        {id:'t3',s:3,t:'8–10 / leg',r:60,pf:0,hm:0,opts:[
-          {n:'Bulgarian Split Squat',eq:'Bench / DBs'},
-          {n:'Dumbbell Reverse Lunge',eq:'Dumbbells'},
-          {n:'Dumbbell Walking Lunge',eq:'Dumbbells'},
-          {n:'Bodyweight Split Squat',eq:'Bodyweight'}
+        {id:'t3',s:3,t:'8–10 / leg',r:60,opts:[
+          {n:'Bulgarian Split Squat',eq:'Bench / DBs',home:true},
+          {n:'Dumbbell Reverse Lunge',eq:'Dumbbells',home:true},
+          {n:'Dumbbell Walking Lunge',eq:'Dumbbells',home:true}
         ]},
-        {id:'t4',s:3,t:'10–12',r:60,pf:0,hm:1,opts:[
-          {n:'Seated or Lying Leg Curl',eq:'Leg Curl Machine'},
-          {n:'Bench Attachment Leg Curl',eq:'Bench Leg Curl Bar'},
-          {n:'Low-Anchor Band Prone Hamstring Curl',eq:'Door Band (Low)'},
-          {n:'Sliding Towel / Floor Hamstring Curl',eq:'Mat / Towel'}
+        {id:'t4',s:3,t:'10–12',r:60,opts:[
+          {n:'Seated or Lying Leg Curl',eq:'Leg Curl Machine',home:false},
+          {n:'Bench Attachment Leg Curl',eq:'Bench Leg Curl Bar',home:true},
+          {n:'Low-Anchor Band Prone Hamstring Curl',eq:'Door Band (Low)',home:true},
+          {n:'Sliding Towel / Floor Hamstring Curl',eq:'Mat / Towel',home:true}
         ]},
-        {id:'t5',s:2,t:'15–20',r:60,pf:0,hm:1,opts:[
-          {n:'Standing Smith Calf Raise',eq:'Smith Machine'},
-          {n:'Single-Leg Dumbbell Calf Raise',eq:'Dumbbells'},
-          {n:'Seated Dumbbell Calf Raise',eq:'Flat Bench / DBs'},
-          {n:'Standing Two-DB Calf Raise',eq:'Dumbbells'}
+        {id:'t5',s:2,t:'15–20',r:60,opts:[
+          {n:'Standing Smith Calf Raise',eq:'Smith Machine',home:false},
+          {n:'Single-Leg Dumbbell Calf Raise',eq:'Dumbbells',home:true},
+          {n:'Seated Dumbbell Calf Raise',eq:'Flat Bench / DBs',home:true},
+          {n:'Standing Two-DB Calf Raise',eq:'Dumbbells',home:true}
         ]},
-        {id:'t6',s:3,t:'12–15',r:60,pf:0,hm:1,opts:[
-          {n:'Core: Kneeling Cable Rope Crunch',eq:'Cable (Rope)'},
-          {n:'Core: High-Anchor Band Kneeling Crunch',eq:'Door Band (High)'},
-          {n:'Core: Weighted Dumbbell Crunch',eq:'Mat / Dumbbell'},
-          {n:'Core: Reverse Crunch on Bench',eq:'Flat Bench'}
+        {id:'t6',s:3,t:'12–15',r:60,opts:[
+          {n:'Core: Kneeling Cable Rope Crunch',eq:'Cable (Rope)',home:false},
+          {n:'Core: High-Anchor Band Kneeling Crunch',eq:'Door Band (High)',home:true},
+          {n:'Core: Weighted Dumbbell Crunch',eq:'Mat / Dumbbell',home:true},
+          {n:'Core: Reverse Crunch on Bench',eq:'Flat Bench',home:true}
         ]},
-        {id:'t7',s:3,t:'12–15',r:60,pf:0,hm:1,opts:[
-          {n:'Core: Weighted Decline Sit-Up',eq:'Decline / Plate or DB'},
-          {n:'Core: Dumbbell Sit-Up',eq:'Mat / Dumbbell'},
-          {n:'Core: Hollow Body Hold (30s)',eq:'Mat / Bodyweight'},
-          {n:'Core: V-Up / Tuck Crunch',eq:'Mat / Bodyweight'}
+        {id:'t7',s:3,t:'12–15',r:60,opts:[
+          {n:'Core: Weighted Decline Sit-Up',eq:'Decline / Plate or DB',home:false},
+          {n:'Core: Dumbbell Sit-Up',eq:'Mat / Dumbbell',home:true},
+          {n:'Core: Hollow Body Hold (30s)',eq:'Mat / Bodyweight',home:true},
+          {n:'Core: V-Up / Tuck Crunch',eq:'Mat / Bodyweight',home:true}
         ]}
       ]},
       {id:'wed',short:'Wed: Upper + Cardio',badge:'Wednesday',title:'Wed: Upper Hypertrophy + Core + Cardio',sub:'Lifting (~35m) + 20m Zone 2/3 Cardio',
        notePF:'Cardio Finisher (20 mins): StairMaster or Steep Incline Treadmill Walk (12–15% incline at 3.0–3.5 mph).',
        noteHM:'Home Treadmill Finisher (20 mins): Steep Incline Treadmill Walk (10–15% incline at 3.0–3.5 mph, Zone 2/3 heart rate).',
        ex:[
-        {id:'w1',s:3,t:'10–12',r:60,pf:0,hm:1,opts:[
-          {n:'Incline Smith Machine Press',eq:'Smith / Incline Bench'},
-          {n:'Incline Dumbbell Press',eq:'Incline Bench / DBs'},
-          {n:'Mid-Anchor Band Incline Press',eq:'Door Band (Mid)'},
-          {n:'Feet-Elevated Push-Up',eq:'Flat Bench'}
+        {id:'w1',s:3,t:'10–12',r:60,opts:[
+          {n:'Incline Smith Machine Press',eq:'Smith / Incline Bench',home:false},
+          {n:'Incline Dumbbell Press',eq:'Incline Bench / DBs',home:true},
+          {n:'Mid-Anchor Band Incline Press',eq:'Door Band (Mid)',home:true},
+          {n:'Feet-Elevated Push-Up',eq:'Flat Bench',home:true}
         ]},
-        {id:'w2',s:3,t:'10–12 / side',r:60,pf:0,hm:0,opts:[
-          {n:'One-Arm Dumbbell Plank Row',eq:'Bench / Dumbbells'},
-          {n:'One-Arm Bench-Supported DB Row',eq:'Flat Bench / DB'},
-          {n:'Single-Arm Mid-Anchor Band Row',eq:'Door Band (Mid)'},
-          {n:'Renegade Row (Bodyweight/DB)',eq:'Dumbbells'}
+        {id:'w2',s:3,t:'10–12 / side',r:60,opts:[
+          {n:'One-Arm Dumbbell Plank Row',eq:'Bench / Dumbbells',home:true},
+          {n:'One-Arm Bench-Supported DB Row',eq:'Flat Bench / DB',home:true},
+          {n:'Single-Arm Mid-Anchor Band Row',eq:'Door Band (Mid)',home:true}
         ]},
-        {id:'w3',s:3,t:'8–10',r:60,pf:0,hm:1,opts:[
-          {n:'Assisted Triceps Dip',eq:'Assisted Dip Station'},
-          {n:'Bench Triceps Dip',eq:'Flat Bench'},
-          {n:'High-Anchor Band Triceps Pushdown',eq:'Door Band (High)'},
-          {n:'Dumbbell Overhead Triceps Extension',eq:'Flat Bench / DB'},
-          {n:'Dumbbell Skullcrusher on Bench',eq:'Flat Bench / DBs'}
+        {id:'w3',s:3,t:'8–10',r:60,opts:[
+          {n:'Assisted Triceps Dip',eq:'Assisted Dip Station',home:false},
+          {n:'Bench Triceps Dip',eq:'Flat Bench',home:true},
+          {n:'High-Anchor Band Triceps Pushdown',eq:'Door Band (High)',home:true},
+          {n:'Dumbbell Overhead Triceps Extension',eq:'Flat Bench / DB',home:true}
         ]},
-        {id:'w4',s:3,t:'10–12 / arm',r:60,pf:0,hm:0,opts:[
-          {n:'Split-Stance Wide DB Curl',eq:'Dumbbells'},
-          {n:'Incline Bench Dumbbell Curl',eq:'Incline Bench / DBs'},
-          {n:'Low-Anchor Band Biceps Curl',eq:'Door Band (Low)'},
-          {n:'Dumbbell Hammer Curl',eq:'Dumbbells'}
+        {id:'w4',s:3,t:'10–12 / arm',r:60,opts:[
+          {n:'Split-Stance Wide DB Curl',eq:'Dumbbells',home:true},
+          {n:'Incline Bench Dumbbell Curl',eq:'Incline Bench / DBs',home:true},
+          {n:'Low-Anchor Band Biceps Curl',eq:'Door Band (Low)',home:true}
         ]},
-        {id:'w5',s:3,t:'10–15',r:60,pf:0,hm:1,opts:[
-          {n:'Core: Hanging Leg Raise',eq:'Pull-Up / Dip Tower'},
-          {n:'Core: Flat Bench Leg Raise',eq:'Flat Bench'},
-          {n:'Core: Lying Floor Leg Raise',eq:'Mat / Bodyweight'},
-          {n:'Core: Low-Anchor Band Reverse Crunch',eq:'Door Band (Low)'}
+        {id:'w5',s:3,t:'10–15',r:60,opts:[
+          {n:'Core: Hanging Leg Raise',eq:'Pull-Up / Dip Tower',home:false},
+          {n:'Core: Flat Bench Leg Raise',eq:'Flat Bench',home:true},
+          {n:'Core: Lying Floor Leg Raise',eq:'Mat / Bodyweight',home:true},
+          {n:'Core: Low-Anchor Band Reverse Crunch',eq:'Door Band (Low)',home:true}
         ]}
       ]},
       {id:'fri',short:'Fri: Lower + Core',badge:'Friday',title:'Fri: Lower Body, Posterior Chain + Core',sub:'Pure Lifting + Rotational Core • ~55 mins',ex:[
-        {id:'f1',s:3,t:'6–8',r:90,pf:0,hm:1,opts:[
-          {n:'Smith Machine Deadlift / Rack Pull',eq:'Smith Machine'},
-          {n:'Heavy Dumbbell Deadlift',eq:'Dumbbells'},
-          {n:'Sumo Dumbbell Deadlift',eq:'Heavy Dumbbell'},
-          {n:'Low-Anchor Band Deadlift',eq:'Door Band (Low)'}
+        {id:'f1',s:3,t:'6–8',r:90,opts:[
+          {n:'Smith Machine Deadlift / Rack Pull',eq:'Smith Machine',home:false},
+          {n:'Heavy Dumbbell Deadlift',eq:'Dumbbells',home:true},
+          {n:'Sumo Dumbbell Deadlift',eq:'Heavy Dumbbell',home:true},
+          {n:'Low-Anchor Band Deadlift',eq:'Door Band (Low)',home:true}
         ]},
-        {id:'f2',s:3,t:'10–12',r:60,pf:0,hm:0,opts:[
-          {n:'Dumbbell Squat to Shrug',eq:'Dumbbells'},
-          {n:'Dumbbell High Pull',eq:'Dumbbells'},
-          {n:'Dumbbell Jump Squat / Power Squat',eq:'Dumbbells'},
-          {n:'Dumbbell Heavy Shrug',eq:'Dumbbells'}
+        {id:'f2',s:3,t:'10–12',r:60,opts:[
+          {n:'Dumbbell Squat to Shrug',eq:'Dumbbells',home:true},
+          {n:'Dumbbell High Pull',eq:'Dumbbells',home:true},
+          {n:'Dumbbell Heavy Shrug',eq:'Dumbbells',home:true}
         ]},
-        {id:'f3',s:3,t:'10 / side',r:60,pf:0,hm:0,opts:[
-          {n:'Lateral Lunge to Overhead Press',eq:'Dumbbells'},
-          {n:'Dumbbell Lateral Lunge',eq:'Dumbbells'},
-          {n:'Dumbbell Curtsy Lunge',eq:'Dumbbells'},
-          {n:'Step-Up onto Bench w/ DBs',eq:'Flat Bench / DBs'}
+        {id:'f3',s:3,t:'10 / side',r:60,opts:[
+          {n:'Lateral Lunge to Overhead Press',eq:'Dumbbells',home:true},
+          {n:'Dumbbell Lateral Lunge',eq:'Dumbbells',home:true},
+          {n:'Step-Up onto Bench w/ DBs',eq:'Flat Bench / DBs',home:true}
         ]},
-        {id:'f4',s:3,t:'12–15',r:60,pf:0,hm:1,opts:[
-          {n:'Smith Machine Hip Thrust',eq:'Smith / Bench'},
-          {n:'Bench-Supported DB Hip Thrust',eq:'Flat Bench / DB'},
-          {n:'Dumbbell Glute Bridge on Floor',eq:'Mat / Dumbbell'},
-          {n:'Single-Leg Bench Glute Bridge',eq:'Flat Bench'}
+        {id:'f4',s:3,t:'12–15',r:60,opts:[
+          {n:'Smith Machine Hip Thrust',eq:'Smith / Bench',home:false},
+          {n:'Bench-Supported DB Hip Thrust',eq:'Flat Bench / DB',home:true},
+          {n:'Dumbbell Glute Bridge on Floor',eq:'Mat / Dumbbell',home:true},
+          {n:'Single-Leg Bench Glute Bridge',eq:'Flat Bench',home:true}
         ]},
-        {id:'f5',s:3,t:'12 / side',r:60,pf:0,hm:1,opts:[
-          {n:'Core: Cable Woodchopper',eq:'Cable Station'},
-          {n:'Core: High-Anchor Band Woodchopper',eq:'Door Band (High)'},
-          {n:'Core: Low-Anchor Band Woodchopper',eq:'Door Band (Low)'},
-          {n:'Core: Dumbbell Russian Twist',eq:'Mat / Dumbbell'}
+        {id:'f5',s:3,t:'12 / side',r:60,opts:[
+          {n:'Core: Cable Woodchopper',eq:'Cable Station',home:false},
+          {n:'Core: High-Anchor Band Woodchopper',eq:'Door Band (High)',home:true},
+          {n:'Core: Low-Anchor Band Woodchopper',eq:'Door Band (Low)',home:true},
+          {n:'Core: Dumbbell Russian Twist',eq:'Mat / Dumbbell',home:true}
         ]},
-        {id:'f6',s:3,t:'10–12',r:60,pf:0,hm:1,opts:[
-          {n:'Core: Ab Wheel / Ball Rollout',eq:'Mat / Wheel or Ball'},
-          {n:'Core: Dumbbell Pullover Crunch',eq:'Mat / Dumbbell'},
-          {n:'Core: Walkout Plank to Push-Up',eq:'Mat / Bodyweight'},
-          {n:'Core: Forearm Plank Body Saw',eq:'Mat / Towel'}
+        {id:'f6',s:3,t:'10–12',r:60,opts:[
+          {n:'Core: Ab Wheel / Ball Rollout',eq:'Mat / Wheel or Ball',home:false},
+          {n:'Core: Dumbbell Pullover Crunch',eq:'Mat / Dumbbell',home:true},
+          {n:'Core: Walkout Plank to Push-Up',eq:'Mat / Bodyweight',home:true},
+          {n:'Core: Forearm Plank Body Saw',eq:'Mat / Towel',home:true}
         ]}
       ]},
       {id:'sat',short:'Sat: Full + HIIT',badge:'Saturday',title:'Sat: Full Body Athletic Circuit + HIIT',sub:'Circuit (~35m) + 20m HIIT Cardio',
        notePF:'Cardio Finisher (20 mins): Rowing machine, air bike, or treadmill sprint intervals (1 min hard / 1 min easy × 10 rounds).',
        noteHM:'Home Treadmill HIIT (20 mins): Treadmill Sprint/Fast Incline Intervals (1 min hard / 1 min easy walk × 10 rounds).',
        ex:[
-        {id:'s1',s:4,t:'10',r:60,pf:0,hm:0,opts:[
-          {n:'Dumbbell Thruster',eq:'Dumbbells'},
-          {n:'Single-Arm Dumbbell Thruster',eq:'Dumbbell'},
-          {n:'Dumbbell Clean & Press',eq:'Dumbbells'},
-          {n:'Squat to Band Overhead Press',eq:'Door Band (Low)'}
+        {id:'s1',s:4,t:'10',r:60,opts:[
+          {n:'Dumbbell Thruster',eq:'Dumbbells',home:true},
+          {n:'Single-Arm Dumbbell Thruster',eq:'Dumbbell',home:true},
+          {n:'Squat to Band Overhead Press',eq:'Door Band (Low)',home:true}
         ]},
-        {id:'s2',s:4,t:'30s ON / 30s OFF',r:60,pf:0,hm:1,opts:[
-          {n:'Cable Squat to Face Pull',eq:'Cable (Rope)'},
-          {n:'High-Anchor Band Squat to Face Pull',eq:'Door Band (High)'},
-          {n:'Mid-Anchor Band Squat to Row',eq:'Door Band (Mid)'},
-          {n:'Dumbbell Squat to Bent-Over Row',eq:'Dumbbells'}
+        {id:'s2',s:4,t:'30s ON / 30s OFF',r:60,opts:[
+          {n:'Cable Squat to Face Pull',eq:'Cable (Rope)',home:false},
+          {n:'High-Anchor Band Squat to Face Pull',eq:'Door Band (High)',home:true},
+          {n:'Mid-Anchor Band Squat to Row',eq:'Door Band (Mid)',home:true},
+          {n:'Dumbbell Squat to Bent-Over Row',eq:'Dumbbells',home:true}
         ]},
-        {id:'s3',s:4,t:'30s ON / 30s OFF',r:60,pf:0,hm:0,opts:[
-          {n:'Dumbbell T-Push-Up',eq:'Dumbbells'},
-          {n:'Bodyweight T-Push-Up',eq:'Mat / Bodyweight'},
-          {n:'Incline Bench T-Push-Up',eq:'Flat Bench'},
-          {n:'Mountain Climbers (Fast)',eq:'Mat / Bodyweight'}
+        {id:'s3',s:4,t:'30s ON / 30s OFF',r:60,opts:[
+          {n:'Dumbbell T-Push-Up',eq:'Dumbbells',home:true},
+          {n:'Bodyweight T-Push-Up',eq:'Mat / Bodyweight',home:true},
+          {n:'Mountain Climbers (Fast)',eq:'Mat / Bodyweight',home:true}
         ]},
-        {id:'s4',s:6,t:'20s ON / 10s OFF',r:60,pf:0,hm:0,opts:[
-          {n:'Military Burpee w/ DB Snatch',eq:'Light Dumbbells'},
-          {n:'Dumbbell Devil Press',eq:'Dumbbells'},
-          {n:'Bodyweight Squat Thrust / Burpee',eq:'Bodyweight'},
-          {n:'Dumbbell Alternating Snatch',eq:'Dumbbell'}
+        {id:'s4',s:6,t:'20s ON / 10s OFF',r:60,opts:[
+          {n:'Military Burpee w/ DB Snatch',eq:'Light Dumbbells',home:true},
+          {n:'Dumbbell Devil Press',eq:'Dumbbells',home:true},
+          {n:'Bodyweight Squat Thrust / Burpee',eq:'Bodyweight',home:true}
         ]}
       ]}
     ]
@@ -377,73 +402,72 @@ const PROGRAMS={
     ],
     days:[
       {id:'kmon',short:'Mon: Glutes & Thighs',badge:'Monday',title:'Mon: Glutes, Quads & Inner/Outer Thighs',sub:'~30m Active Lifting (Pause Timer on Rest) • Controlled 3s Lowering',ex:[
-        {id:'km1',s:3,t:'12–15',r:60,pf:1,hm:0,opts:[
-          {n:'Bench-Supported DB Hip Thrust',eq:'Flat Bench / DB'},
-          {n:'Smith Machine Hip Thrust',eq:'Smith / Bench'},
-          {n:'Dumbbell Glute Bridge (2s Pause)',eq:'Mat / Dumbbell'},
-          {n:'Low-Anchor Band Pull-Through',eq:'Door Band (Low)'}
+        {id:'km1',s:3,t:'12–15',r:60,opts:[
+          {n:'Bench-Supported DB Hip Thrust',eq:'Flat Bench / DB (Glutes)',home:true},
+          {n:'Dumbbell Glute Bridge (2s Pause)',eq:'Mat / Dumbbell (Glutes)',home:true},
+          {n:'Low-Anchor Band Pull-Through',eq:'Door Band Low (Glutes)',home:true},
+          {n:'Smith Machine Hip Thrust',eq:'Smith / Bench',home:false}
         ]},
-        {id:'km2',s:3,t:'12–15',r:60,pf:0,hm:0,opts:[
-          {n:'Dumbbell Sumo Squat (Wide Stance)',eq:'Dumbbell (Inner Thigh)'},
-          {n:'Dumbbell Goblet Squat',eq:'Dumbbell'},
-          {n:'Low-Anchor Band Sumo Squat',eq:'Door Band (Low)'},
-          {n:'Smith Machine Sumo Squat',eq:'Smith Machine'}
+        {id:'km2',s:3,t:'12–15',r:60,opts:[
+          {n:'Dumbbell Sumo Squat (Wide Stance)',eq:'Dumbbell (Inner Thigh)',home:true},
+          {n:'Dumbbell Goblet Squat',eq:'Dumbbell (Quads/Glutes)',home:true},
+          {n:'Low-Anchor Band Sumo Squat',eq:'Door Band (Inner Thigh)',home:true},
+          {n:'Smith Machine Sumo Squat',eq:'Smith Machine',home:false}
         ]},
-        {id:'km3',s:3,t:'12–15',r:45,pf:1,hm:0,opts:[
-          {n:'Bench Leg Extension Attachment',eq:'Bench Leg Ext Bar'},
-          {n:'Leg Extension Machine',eq:'PF Leg Ext Machine'},
-          {n:'Bulgarian Split Squat (Light/Moderate)',eq:'Flat Bench / DBs'},
-          {n:'Low-Anchor Band Seated Leg Extension',eq:'Door Band / Bench'}
+        {id:'km3',s:3,t:'12–15',r:45,opts:[
+          {n:'Bench Leg Extension Attachment',eq:'Bench Leg Ext Bar (Quads)',home:true},
+          {n:'Bulgarian Split Squat (Light/Mod)',eq:'Flat Bench / DBs (Quads)',home:true},
+          {n:'Low-Anchor Band Seated Leg Ext.',eq:'Door Band / Bench (Quads)',home:true},
+          {n:'Leg Extension Machine',eq:'PF Leg Ext Machine',home:false}
         ]},
-        {id:'km4',s:3,t:'15–20 / side',r:45,pf:1,hm:0,opts:[
-          {n:'Low-Anchor Band Standing Hip Abduction',eq:'Door Band (Outer Thigh)'},
-          {n:'Seated Hip Abduction Machine',eq:'PF Abductor Machine'},
-          {n:'Side-Lying Leg Raise w/ Light DB',eq:'Mat / Dumbbell'},
-          {n:'Side-Lying Clamshell w/ Band',eq:'Mat / Band'}
+        {id:'km4',s:3,t:'15–20 / side',r:45,opts:[
+          {n:'Low-Anchor Band Standing Hip Abduction',eq:'Door Band (Outer Thigh)',home:true},
+          {n:'Side-Lying Leg Raise w/ Light DB',eq:'Mat / DB (Outer Thigh)',home:true},
+          {n:'Side-Lying Clamshell w/ Band',eq:'Mat / Band (Outer Thigh)',home:true},
+          {n:'Seated Hip Abduction Machine',eq:'PF Abductor Machine',home:false}
         ]},
-        {id:'km5',s:3,t:'10 / side',r:45,pf:0,hm:0,opts:[
-          {n:'Core: Slow Dead Bug (Head Supported)',eq:'Mat (Zero Neck Strain)'},
-          {n:'Core: Heel Taps (Head Resting on Mat)',eq:'Mat (Neck-Safe)'},
-          {n:'Core: Forearm Plank Hold (30–40s)',eq:'Mat / Bodyweight'},
-          {n:'Core: Bird-Dog Hold & Reach',eq:'Mat / Bodyweight'}
+        {id:'km5',s:3,t:'10 / side',r:45,opts:[
+          {n:'Core: Slow Dead Bug (Head Supported)',eq:'Mat (Zero Neck Strain)',home:true},
+          {n:'Core: Heel Taps (Head on Mat)',eq:'Mat (Neck-Safe Core)',home:true},
+          {n:'Core: Forearm Plank Hold (30–40s)',eq:'Mat / Bodyweight',home:true}
         ]}
       ]},
       {id:'ktue',short:'Tue: V-Taper & Arms',badge:'Tuesday',title:'Tue: Back V-Taper, Arm Definition & Core',sub:'~30m Active Lifting • Light-to-Moderate Weight, High Control',ex:[
-        {id:'kt1',s:3,t:'12–15',r:60,pf:1,hm:0,opts:[
-          {n:'High-Anchor Band Wide Lat Pulldown',eq:'Door Band (High)'},
-          {n:'Wide-Grip Lat Pulldown Machine',eq:'PF Cable Station'},
-          {n:'Single-Arm High Band Lat Pulldown',eq:'Door Band (High)'},
-          {n:'Dumbbell Pullover on Bench',eq:'Flat Bench / DB'}
+        {id:'kt1',s:3,t:'12–15',r:60,opts:[
+          {n:'High-Anchor Band Wide Lat Pulldown',eq:'Door Band High (Lats)',home:true},
+          {n:'Single-Arm High Band Lat Pulldown',eq:'Door Band High (Lats)',home:true},
+          {n:'Dumbbell Pullover on Flat Bench',eq:'Flat Bench / DB (Lats)',home:true},
+          {n:'Wide-Grip Lat Pulldown Machine',eq:'PF Cable Station',home:false}
         ]},
-        {id:'kt2',s:3,t:'12–15',r:60,pf:1,hm:0,opts:[
-          {n:'Chest-Supported Incline DB Row',eq:'Incline Bench / DBs'},
-          {n:'Chest-Supported Machine Row',eq:'PF Row Machine'},
-          {n:'Mid-Anchor Seated Band Row',eq:'Door Band (Mid)'},
-          {n:'One-Arm Bench-Supported DB Row',eq:'Flat Bench / DB'}
+        {id:'kt2',s:3,t:'12–15',r:60,opts:[
+          {n:'Chest-Supported Incline DB Row',eq:'Incline Bench / DBs (Back)',home:true},
+          {n:'Mid-Anchor Seated Band Row',eq:'Door Band Mid (Back)',home:true},
+          {n:'One-Arm Bench-Supported DB Row',eq:'Flat Bench / DB (Back)',home:true},
+          {n:'Chest-Supported Machine Row',eq:'PF Row Machine',home:false}
         ]},
-        {id:'kt3',s:3,t:'12–15',r:45,pf:0,hm:0,opts:[
-          {n:'Standing Dumbbell Lateral Raise',eq:'Light DBs (V-Taper)'},
-          {n:'Seated Incline Lateral Raise',eq:'Incline Bench / DBs'},
-          {n:'Low-Anchor Band Lateral Raise',eq:'Door Band (Low)'},
-          {n:'Cable Single-Arm Lateral Raise',eq:'PF Cable Station'}
+        {id:'kt3',s:3,t:'12–15',r:45,opts:[
+          {n:'Standing Dumbbell Lateral Raise',eq:'Light DBs (V-Taper)',home:true},
+          {n:'Seated Incline Lateral Raise',eq:'Incline Bench / DBs',home:true},
+          {n:'Low-Anchor Band Lateral Raise',eq:'Door Band (Low)',home:true},
+          {n:'Cable Single-Arm Lateral Raise',eq:'PF Cable Station',home:false}
         ]},
-        {id:'kt4',s:3,t:'12–15',r:45,pf:0,hm:0,opts:[
-          {n:'Incline Bench Dumbbell Biceps Curl',eq:'Incline Bench / DBs'},
-          {n:'Low-Anchor Band Biceps Curl',eq:'Door Band (Low)'},
-          {n:'Alternating Dumbbell Curl',eq:'Dumbbells'},
-          {n:'Cable Rope Biceps Curl',eq:'PF Cable Station'}
+        {id:'kt4',s:3,t:'12–15',r:45,opts:[
+          {n:'Incline Bench Dumbbell Biceps Curl',eq:'Incline Bench / DBs',home:true},
+          {n:'Low-Anchor Band Biceps Curl',eq:'Door Band (Low)',home:true},
+          {n:'Alternating Dumbbell Curl',eq:'Dumbbells',home:true},
+          {n:'Cable Rope Biceps Curl',eq:'PF Cable Station',home:false}
         ]},
-        {id:'kt5',s:3,t:'12–15',r:45,pf:1,hm:0,opts:[
-          {n:'High-Anchor Band Triceps Pushdown',eq:'Door Band (High)'},
-          {n:'Cable Rope Triceps Pushdown',eq:'PF Cable Station'},
-          {n:'Dumbbell Triceps Kickback',eq:'Flat Bench / DBs'},
-          {n:'Bench Triceps Dip (Knees Bent)',eq:'Flat Bench'}
+        {id:'kt5',s:3,t:'12–15',r:45,opts:[
+          {n:'High-Anchor Band Triceps Pushdown',eq:'Door Band (High)',home:true},
+          {n:'Dumbbell Triceps Kickback',eq:'Flat Bench / DBs',home:true},
+          {n:'Bench Triceps Dip (Knees Bent)',eq:'Flat Bench',home:true},
+          {n:'Cable Rope Triceps Pushdown',eq:'PF Cable Station',home:false}
         ]},
-        {id:'kt6',s:3,t:'12 / side',r:45,pf:1,hm:0,opts:[
-          {n:'Core: Mid-Anchor Band Pallof Press',eq:'Door Band (Neck-Safe)'},
-          {n:'Core: Cable Pallof Press',eq:'PF Cable (Neck-Safe)'},
-          {n:'Core: Band Pallof Hold (20s / side)',eq:'Door Band (Mid)'},
-          {n:'Core: Standing Dumbbell March',eq:'Dumbbells'}
+        {id:'kt6',s:3,t:'12 / side',r:45,opts:[
+          {n:'Core: Mid-Anchor Band Pallof Press',eq:'Door Band (Neck-Safe)',home:true},
+          {n:'Core: Band Pallof Hold (20s / side)',eq:'Door Band (Mid)',home:true},
+          {n:'Core: Standing Dumbbell March',eq:'Dumbbells (Neck-Safe)',home:true},
+          {n:'Core: Cable Pallof Press',eq:'PF Cable (Neck-Safe)',home:false}
         ]}
       ]},
       {id:'kwed',short:'Wed: Yoga & Pilates',badge:'Wednesday',title:'Wed: Yoga, Pilates & Dynamic Mobility',sub:'30 Mins Spine-Friendly Flow • Hip Openers, Thoracic Mobility & Pilates Core',
@@ -457,67 +481,64 @@ const PROGRAMS={
        ],
        noteHM:'Log your Wednesday Yoga/Pilates session in the "Yoga & Cardio" tab when finished.'},
       {id:'kthu',short:'Thu: Glutes & Hamstrings',badge:'Thursday',title:'Thu: Posterior Glutes, Hamstrings & Adductors',sub:'~30m Active Lifting • Focus on Glute Squeeze & Inner/Outer Thighs',ex:[
-        {id:'kh1',s:3,t:'10–12',r:60,pf:0,hm:0,opts:[
-          {n:'Dumbbell Romanian Deadlift (RDL)',eq:'Dumbbells'},
-          {n:'B-Stance Dumbbell RDL',eq:'Dumbbells'},
-          {n:'Low-Anchor Band Pull-Through',eq:'Door Band (Low)'},
-          {n:'Smith Machine RDL',eq:'Smith Machine'}
+        {id:'kh1',s:3,t:'10–12',r:60,opts:[
+          {n:'Dumbbell Romanian Deadlift (RDL)',eq:'Dumbbells (Glutes/Hams)',home:true},
+          {n:'B-Stance Dumbbell RDL',eq:'Dumbbells (Glutes/Hams)',home:true},
+          {n:'Low-Anchor Band Pull-Through',eq:'Door Band (Low)',home:true},
+          {n:'Smith Machine RDL',eq:'Smith Machine',home:false}
         ]},
-        {id:'kh2',s:3,t:'12 / leg',r:60,pf:0,hm:0,opts:[
-          {n:'B-Stance Bench DB Hip Thrust',eq:'Flat Bench / DB'},
-          {n:'Single-Leg Glute Bridge on Floor',eq:'Mat / Bodyweight'},
-          {n:'Bench-Supported DB Hip Thrust',eq:'Flat Bench / DB'},
-          {n:'Smith Machine B-Stance Hip Thrust',eq:'Smith / Bench'}
+        {id:'kh2',s:3,t:'12 / leg',r:60,opts:[
+          {n:'B-Stance Bench DB Hip Thrust',eq:'Flat Bench / DB (Glutes)',home:true},
+          {n:'Single-Leg Glute Bridge on Floor',eq:'Mat / Bodyweight (Glutes)',home:true},
+          {n:'Bench-Supported DB Hip Thrust',eq:'Flat Bench / DB (Glutes)',home:true},
+          {n:'Smith Machine B-Stance Hip Thrust',eq:'Smith / Bench',home:false}
         ]},
-        {id:'kh3',s:3,t:'12–15',r:45,pf:1,hm:0,opts:[
-          {n:'Bench Leg Curl Attachment',eq:'Bench Leg Curl Bar'},
-          {n:'Seated or Lying Leg Curl Machine',eq:'PF Leg Curl Machine'},
-          {n:'Low-Anchor Band Prone Leg Curl',eq:'Door Band (Low)'},
-          {n:'Floor Towel / Slider Hamstring Curl',eq:'Mat / Towel'}
+        {id:'kh3',s:3,t:'12–15',r:45,opts:[
+          {n:'Bench Leg Curl Attachment',eq:'Bench Leg Curl Bar (Hams)',home:true},
+          {n:'Low-Anchor Band Prone Leg Curl',eq:'Door Band Low (Hams)',home:true},
+          {n:'Floor Towel / Slider Hamstring Curl',eq:'Mat / Towel (Hams)',home:true},
+          {n:'Seated or Lying Leg Curl Machine',eq:'PF Leg Curl Machine',home:false}
         ]},
-        {id:'kh4',s:3,t:'10–12 / leg',r:60,pf:0,hm:0,opts:[
-          {n:'Dumbbell Curtsy Lunge',eq:'DBs (Glute Med & Adductor)'},
-          {n:'Dumbbell Lateral Lunge',eq:'DBs (Inner/Outer Thigh)'},
-          {n:'Dumbbell Reverse Lunge',eq:'Dumbbells'},
-          {n:'Step-Up onto Bench w/ Light DBs',eq:'Flat Bench / DBs'}
+        {id:'kh4',s:3,t:'10–12 / leg',r:60,opts:[
+          {n:'Dumbbell Curtsy Lunge',eq:'DBs (Glute Med & Inner)',home:true},
+          {n:'Dumbbell Lateral Lunge',eq:'DBs (Inner/Outer Thigh)',home:true},
+          {n:'Step-Up onto Bench w/ Light DBs',eq:'Flat Bench / DBs',home:true}
         ]},
-        {id:'kh5',s:3,t:'15 / side',r:45,pf:1,hm:0,opts:[
-          {n:'Low-Anchor Band Inner-Thigh Adduction',eq:'Door Band (Inner Thigh)'},
-          {n:'Seated Hip Adduction Machine',eq:'PF Adductor Machine'},
-          {n:'Side-Lying Inner-Thigh Leg Lift',eq:'Mat (Adductors)'},
-          {n:'Core: Bird-Dog w/ 2s Pause (Neck-Safe)',eq:'Mat / Bodyweight'}
+        {id:'kh5',s:3,t:'15 / side',r:45,opts:[
+          {n:'Low-Anchor Band Inner-Thigh Adduction',eq:'Door Band (Inner Thigh)',home:true},
+          {n:'Side-Lying Inner-Thigh Leg Lift',eq:'Mat (Adductors)',home:true},
+          {n:'Core: Bird-Dog w/ 2s Pause (Neck-Safe)',eq:'Mat / Bodyweight',home:true},
+          {n:'Seated Hip Adduction Machine',eq:'PF Adductor Machine',home:false}
         ]}
       ]},
       {id:'kfri',short:'Fri: Upper & Core',badge:'Friday',title:'Fri: Back Width, Toned Arms & Core',sub:'~30m Active Lifting • Posture, Rear Delts & Sculpted Arms',ex:[
-        {id:'kf1',s:3,t:'12–15',r:60,pf:1,hm:0,opts:[
-          {n:'High-Anchor Band Straight-Arm Pulldown',eq:'Door Band (Lat V-Taper)'},
-          {n:'Cable Straight-Arm Lat Pulldown',eq:'PF Cable Station'},
-          {n:'Dumbbell Pullover on Flat Bench',eq:'Flat Bench / DB'},
-          {n:'High-Anchor Band Lat Pulldown',eq:'Door Band (High)'}
+        {id:'kf1',s:3,t:'12–15',r:60,opts:[
+          {n:'High-Anchor Band Straight-Arm Pulldown',eq:'Door Band (Lat V-Taper)',home:true},
+          {n:'Dumbbell Pullover on Flat Bench',eq:'Flat Bench / DB (Lats)',home:true},
+          {n:'High-Anchor Band Lat Pulldown',eq:'Door Band (High)',home:true},
+          {n:'Cable Straight-Arm Lat Pulldown',eq:'PF Cable Station',home:false}
         ]},
-        {id:'kf2',s:3,t:'12–15',r:60,pf:0,hm:0,opts:[
-          {n:'Incline Dumbbell Bench Press',eq:'Incline Bench / DBs'},
-          {n:'Flat Dumbbell Bench Press',eq:'Flat Bench / DBs'},
-          {n:'Incline Hands-on-Bench Push-Up',eq:'Flat Bench'},
-          {n:'Mid-Anchor Band Chest Press',eq:'Door Band (Mid)'}
+        {id:'kf2',s:3,t:'12–15',r:60,opts:[
+          {n:'Incline Dumbbell Bench Press',eq:'Incline Bench / DBs',home:true},
+          {n:'Flat Dumbbell Bench Press',eq:'Flat Bench / DBs',home:true},
+          {n:'Incline Hands-on-Bench Push-Up',eq:'Flat Bench',home:true}
         ]},
-        {id:'kf3',s:3,t:'12–15',r:45,pf:1,hm:0,opts:[
-          {n:'High-Anchor Band Face Pull',eq:'Door Band (Posture)'},
-          {n:'Cable Rope Face Pull',eq:'PF Cable Station'},
-          {n:'Incline Bench DB Rear Delt Fly',eq:'Incline Bench / DBs'},
-          {n:'Bent-Over Dumbbell Rear Delt Fly',eq:'Dumbbells'}
+        {id:'kf3',s:3,t:'12–15',r:45,opts:[
+          {n:'High-Anchor Band Face Pull',eq:'Door Band (Posture)',home:true},
+          {n:'Incline Bench DB Rear Delt Fly',eq:'Incline Bench / DBs',home:true},
+          {n:'Bent-Over Dumbbell Rear Delt Fly',eq:'Dumbbells',home:true},
+          {n:'Cable Rope Face Pull',eq:'PF Cable Station',home:false}
         ]},
-        {id:'kf4',s:3,t:'12–15',r:45,pf:0,hm:0,opts:[
-          {n:'Dumbbell Hammer Curl',eq:'Dumbbells'},
-          {n:'Dumbbell Overhead Triceps Extension',eq:'Flat Bench / DB'},
-          {n:'High-Anchor Band Overhead Extension',eq:'Door Band (High)'},
-          {n:'Dumbbell Zottman Curl',eq:'Dumbbells'}
+        {id:'kf4',s:3,t:'12–15',r:45,opts:[
+          {n:'Dumbbell Hammer Curl',eq:'Dumbbells (Arms)',home:true},
+          {n:'Dumbbell Overhead Triceps Extension',eq:'Flat Bench / DB (Arms)',home:true},
+          {n:'High-Anchor Band Overhead Extension',eq:'Door Band High (Arms)',home:true}
         ]},
-        {id:'kf5',s:3,t:'25–35s / side',r:45,pf:0,hm:0,opts:[
-          {n:'Core: Modified Side Plank (Knee/Full)',eq:'Mat (Neck-Safe)'},
-          {n:'Core: Dumbbell Suitcase Carry',eq:'Dumbbell (Posture/Obliques)'},
-          {n:'Core: Bear Crawl Hold (Knee Hover)',eq:'Mat / Bodyweight'},
-          {n:'Core: High-Anchor Band Woodchopper',eq:'Door Band (High)'}
+        {id:'kf5',s:3,t:'25–35s / side',r:45,opts:[
+          {n:'Core: Modified Side Plank (Knee/Full)',eq:'Mat (Neck-Safe)',home:true},
+          {n:'Core: Dumbbell Suitcase Carry',eq:'Dumbbell (Obliques)',home:true},
+          {n:'Core: Bear Crawl Hold (Knee Hover)',eq:'Mat / Bodyweight',home:true},
+          {n:'Core: High-Anchor Band Woodchopper',eq:'Door Band (High)',home:true}
         ]}
       ]}
     ]
@@ -528,27 +549,15 @@ const KEY='trophy_muscle_pf_core_v1';
 let raw={};
 try{const r=localStorage.getItem(KEY);if(r)raw=JSON.parse(r);}catch(e){}
 
+const blankProf=(wk,tab,loc)=>({wk,tab,loc,picks:{},custom:{},rests:{},extras:{},logs:{},cardio:{}});
 let db={
   user:raw.user||'tim',
   profiles:{
-    tim:raw.profiles?.tim||{
-      wk:raw.wk||1,
-      tab:raw.tab||'mon',
-      loc:raw.loc||'pf',
-      picks:raw.picks||{},
-      custom:raw.custom||{},
-      logs:raw.logs||{},
-      cardio:raw.cardio||{}
-    },
-    kelly:raw.profiles?.kelly||{
-      wk:1,
-      tab:'kmon',
-      loc:'home',
-      picks:{},
-      custom:{},
-      logs:{},
-      cardio:{}
-    }
+    tim:{...blankProf(1,'mon','pf'),...(raw.profiles?.tim||{
+      wk:raw.wk||1,tab:raw.tab||'mon',loc:raw.loc||'pf',
+      picks:raw.picks||{},custom:raw.custom||{},logs:raw.logs||{},cardio:raw.cardio||{}
+    })},
+    kelly:{...blankProf(1,'kmon','home'),...(raw.profiles?.kelly||{})}
   }
 };
 
@@ -558,11 +567,22 @@ function save(){
 const curProf=()=>db.profiles[db.user];
 const curProg=()=>PROGRAMS[db.user];
 
+function getVisibleOpts(st,x){
+  const list=x.opts.map((o,origIdx)=>({...o,origIdx}));
+  return st.loc==='home'?list.filter(o=>o.home):list;
+}
+
 function getPickIdx(st,wk,x){
   const k=`w${wk}_${x.id}`;
-  if(st.picks[k]!==undefined)return st.picks[k];
-  return st.loc==='home'?x.hm:x.pf;
+  const vis=getVisibleOpts(st,x);
+  if(st.picks[k]==='custom')return 'custom';
+  if(st.picks[k]!==undefined){
+    const savedOrig=st.picks[k];
+    if(vis.some(o=>o.origIdx===savedOrig))return savedOrig;
+  }
+  return vis.length?vis[0].origIdx:0;
 }
+
 function getExInfo(st,wk,x){
   const idx=getPickIdx(st,wk,x);
   if(idx==='custom'){
@@ -573,6 +593,20 @@ function getExInfo(st,wk,x){
   return {n:opt.n,eq:opt.eq,isCustom:false,idx};
 }
 
+function getExRest(st,wk,x){
+  const k=`w${wk}_${x.id}`;
+  return st.rests[k]!==undefined?Number(st.rests[k]):(x.r||60);
+}
+
+function getDayExtras(st,wk,dayId){
+  return st.extras[`w${wk}_${dayId}`]||[];
+}
+
+function ytUrl(name){
+  const q=encodeURIComponent(`${name.replace(/^Core:\s*/i,'')} exercise proper form`);
+  return `https://www.youtube.com/results?search_query=${q}`;
+}
+
 const getE=(st,w,id,i)=>st.logs[`w${w}_${id}_${i}`]||{w:'',r:'',d:false,ex:''};
 const setE=(st,w,id,i,p)=>{st.logs[`w${w}_${id}_${i}`]={...getE(st,w,id,i),...p};save();};
 
@@ -581,12 +615,8 @@ let wkSec=0,wkIv=null;
 const wTimerDisp=document.getElementById('wTimerDisp');
 const wTimerTog=document.getElementById('wTimerTog');
 function fmtStopwatch(sec){
-  const h=Math.floor(sec/3600);
-  const m=Math.floor((sec%3600)/60);
-  const s=sec%60;
-  return h>0
-    ?`${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`
-    :`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;
+  return h>0?`${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`:`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
 }
 function updWkTimer(){
   wTimerDisp.textContent=fmtStopwatch(wkSec);
@@ -599,10 +629,7 @@ wTimerTog.onclick=()=>{
   else{wkIv=setInterval(()=>{wkSec++;updWkTimer();},1000);}
   updWkTimer();
 };
-document.getElementById('wTimerRst').onclick=()=>{
-  if(wkIv){clearInterval(wkIv);wkIv=null;}
-  wkSec=0;updWkTimer();
-};
+document.getElementById('wTimerRst').onclick=()=>{if(wkIv){clearInterval(wkIv);wkIv=null;}wkSec=0;updWkTimer();};
 
 // --- Bottom Rest Countdown Timer ---
 let pre=60,rem=60,iv=null;
@@ -670,8 +697,10 @@ function render(){
 
   const cn=document.getElementById('cNote');
   const el=document.getElementById('exList');
+  const addExBtn=document.getElementById('addExBtn');
 
   if(day.isFlow){
+    addExBtn.classList.add('hidden');
     const doneFlow=!!(st.cardio[`w${st.wk}`]?.wed==='Yes');
     document.getElementById('dProgLbl').textContent='Flow Status';
     document.getElementById('dProg').textContent=doneFlow?'Done':'Open';
@@ -690,22 +719,33 @@ function render(){
     return;
   }
 
+  addExBtn.classList.remove('hidden');
+  const extras=getDayExtras(st,st.wk,day.id);
+  const allEx=[...day.ex,...extras.map(ex=>({...ex,isExtra:true,opts:EXTRA_POOL}))];
+
   document.getElementById('dProgLbl').textContent='Sets Done';
   let tot=0,dn=0;
-  day.ex.forEach(x=>{tot+=x.s;for(let i=0;i<x.s;i++)if(getE(st,st.wk,x.id,i).d)dn++;});
+  allEx.forEach(x=>{tot+=x.s;for(let i=0;i<x.s;i++)if(getE(st,st.wk,x.id,i).d)dn++;});
   document.getElementById('dProg').textContent=`${dn} / ${tot}`;
 
   const noteTxt=st.loc==='home'?day.noteHM:day.notePF;
   if(noteTxt){cn.classList.remove('hidden');cn.innerHTML=`<strong>Finisher:</strong> ${noteTxt} <button type="button" class="btn btn-sky" style="margin-left:6px;padding:4px 8px" id="goC">Log Cardio</button>`;document.getElementById('goC').onclick=()=>{st.tab='cardio';save();render();};}
   else cn.classList.add('hidden');
 
-  el.innerHTML=day.ex.map(x=>{
+  const restOptions=[30,45,60,75,90,120];
+
+  el.innerHTML=allEx.map(x=>{
     const info=getExInfo(st,st.wk,x);
+    const curRest=getExRest(st,st.wk,x);
+    const visOpts=getVisibleOpts(st,x);
+
     let prev='';
     if(st.wk>1){const arr=[];for(let i=0;i<x.s;i++){const e=getE(st,st.wk-1,x.id,i);if(e.w||e.r)arr.push(`${e.w||0}×${e.r||0}`);}if(arr.length)prev=`<span class="pill prev">W${st.wk-1}: ${arr.join(', ')}</span>`;}
 
-    const optHtml=x.opts.map((o,idx)=>`<option value="${idx}" ${info.idx===idx?'selected':''}>${o.n} (${o.eq})</option>`).join('')
+    const optHtml=visOpts.map(o=>`<option value="${o.origIdx}" ${info.idx===o.origIdx?'selected':''}>${o.n} (${o.eq})</option>`).join('')
       +`<option value="custom" ${info.idx==='custom'?'selected':''}>+ Custom Exercise...</option>`;
+
+    const restHtml=restOptions.map(sec=>`<option value="${sec}" ${curRest===sec?'selected':''}>${sec}s</option>`).join('');
 
     const customBox=info.isCustom
       ?`<input type="text" class="custom-inp" placeholder="Type custom exercise name..." value="${(st.custom[`w${st.wk}_${x.id}`]||'').replace(/"/g,'&quot;')}" data-cust="${x.id}">`
@@ -721,51 +761,95 @@ function render(){
           <input type="number" inputmode="numeric" placeholder="reps" value="${e.r}" data-x="${x.id}" data-i="${i}" data-f="r">
         </div>
         ${i>0?`<button type="button" class="btn" data-cp="${x.id}:${i}">Copy</button>`:'<span style="width:49px"></span>'}
-        <button type="button" class="btn btn-done ${e.d?'ok':''}" data-dn="${x.id}:${i}:${x.r}">${e.d?'✓ Done':'Done'}</button>
+        <button type="button" class="btn btn-done ${e.d?'ok':''}" data-dn="${x.id}:${i}">${e.d?'✓ Done':'Done'}</button>
       </div>`;
     }
+
+    const extraControls=x.isExtra?`
+      <button type="button" class="btn btn-sm" data-addset="${x.id}" title="Add set">+Set</button>
+      <button type="button" class="btn btn-sm btn-red" data-rmex="${x.id}" title="Remove exercise">×</button>
+    `:'';
+
     return `<div class="card">
-      <div class="ex-head">
-        <div style="flex:1;min-width:0">
-          <select class="ex-select" data-pick="${x.id}" aria-label="Choose exercise">${optHtml}</select>
-          ${customBox}
-          <div class="ex-meta">Target: <strong>${x.s} × ${x.t}</strong></div>
-        </div>
-        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0">
-          <span class="pill">${x.r}s rest</span>
+      <div class="ex-top-row">
+        <select class="ex-select" data-pick="${x.id}" aria-label="Choose exercise">${optHtml}</select>
+        <select class="rest-select" data-restsel="${x.id}" aria-label="Rest time">${restHtml}</select>
+        ${extraControls}
+      </div>
+      ${customBox}
+      <div class="ex-sub-row">
+        <div class="ex-meta">Target: <strong>${x.s} × ${x.t}</strong></div>
+        <div class="ex-tags">
           ${prev}
+          <a class="vid-link" href="${ytUrl(info.n)}" target="_blank" rel="noopener noreferrer">▶ Video Form</a>
         </div>
       </div>
       ${rows}
     </div>`;
   }).join('');
 
+  addExBtn.onclick=()=>{
+    const key=`w${st.wk}_${day.id}`;
+    const list=st.extras[key]||[];
+    const newId=`ext_${Date.now().toString(36)}`;
+    list.push({id:newId,s:3,t:'12–15',r:60});
+    st.extras[key]=list;
+    save();render();
+  };
+
+  el.querySelectorAll('[data-addset]').forEach(b=>b.onclick=()=>{
+    const key=`w${st.wk}_${day.id}`;
+    const item=(st.extras[key]||[]).find(e=>e.id===b.dataset.addset);
+    if(item&&item.s<8){item.s++;save();render();}
+  });
+
+  el.querySelectorAll('[data-rmex]').forEach(b=>b.onclick=()=>{
+    const key=`w${st.wk}_${day.id}`;
+    st.extras[key]=(st.extras[key]||[]).filter(e=>e.id!==b.dataset.rmex);
+    save();render();
+  });
+
   el.querySelectorAll('select[data-pick]').forEach(sel=>sel.onchange=e=>{
     const xid=e.target.dataset.pick;
     st.picks[`w${st.wk}_${xid}`]=e.target.value==='custom'?'custom':Number(e.target.value);
     save();render();
   });
-  el.querySelectorAll('input[data-cust]').forEach(inp=>inp.oninput=e=>{
-    st.custom[`w${st.wk}_${e.target.dataset.cust}`]=e.target.value;save();
+
+  el.querySelectorAll('select[data-restsel]').forEach(sel=>sel.onchange=e=>{
+    st.rests[`w${st.wk}_${e.target.dataset.restsel}`]=Number(e.target.value);
+    save();
   });
+
+  el.querySelectorAll('input[data-cust]').forEach(inp=>inp.oninput=e=>{
+    const xid=e.target.dataset.cust;
+    st.custom[`w${st.wk}_${xid}`]=e.target.value;
+    save();
+    const card=inp.closest('.card');
+    const link=card?card.querySelector('.vid-link'):null;
+    if(link)link.href=ytUrl(e.target.value.trim()||'Custom Exercise');
+  });
+
   el.querySelectorAll('input[data-f]').forEach(inp=>inp.oninput=e=>{
     const xid=e.target.dataset.x,i=Number(e.target.dataset.i);
-    const xObj=day.ex.find(item=>item.id===xid);
+    const xObj=allEx.find(item=>item.id===xid);
     setE(st,st.wk,xid,i,{[e.target.dataset.f]:e.target.value,ex:xObj?getExInfo(st,st.wk,xObj).n:'',loc:st.loc});
   });
+
   el.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{
     const[xid,i]=b.dataset.cp.split(':');
     const p=getE(st,st.wk,xid,Number(i)-1);
-    const xObj=day.ex.find(item=>item.id===xid);
+    const xObj=allEx.find(item=>item.id===xid);
     setE(st,st.wk,xid,Number(i),{w:p.w,r:p.r,ex:xObj?getExInfo(st,st.wk,xObj).n:'',loc:st.loc});render();
   });
+
   el.querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>{
-    const[xid,i,r]=b.dataset.dn.split(':');
+    const[xid,i]=b.dataset.dn.split(':');
     const cur=getE(st,st.wk,xid,Number(i));
     const nx=!cur.d;
-    const xObj=day.ex.find(item=>item.id===xid);
+    const xObj=allEx.find(item=>item.id===xid);
+    const restSec=xObj?getExRest(st,st.wk,xObj):60;
     setE(st,st.wk,xid,Number(i),{d:nx,ex:xObj?getExInfo(st,st.wk,xObj).n:'',loc:st.loc});
-    if(nx)startT(Number(r)||60);
+    if(nx)startT(restSec);
     render();
   });
 }
@@ -800,14 +884,17 @@ document.getElementById('expBtn').onclick=()=>{
   const st=curProf(),prog=curProg(),uName=db.user==='kelly'?'Kelly':'Tim';
   const rows=[['User','Week','Day','Location','Exercise Performed','Set','Weight','Reps','Done']];
   for(let w=1;w<=8;w++)prog.days.forEach(d=>{
-    if(d.ex)d.ex.forEach(x=>{
-      const defName=getExInfo(st,w,x).n;
-      for(let i=0;i<x.s;i++){
-        const e=getE(st,w,x.id,i);
-        const locLabel=(e.loc||st.loc)==='home'?'Home Gym':'Planet Fitness';
-        rows.push([uName,`Week ${w}`,d.short,locLabel,e.ex||defName,i+1,e.w,e.r,e.d?'Yes':'No']);
-      }
-    });
+    if(d.ex){
+      const dayList=[...d.ex,...getDayExtras(st,w,d.id).map(ex=>({...ex,opts:EXTRA_POOL}))];
+      dayList.forEach(x=>{
+        const defName=getExInfo(st,w,x).n;
+        for(let i=0;i<x.s;i++){
+          const e=getE(st,w,x.id,i);
+          const locLabel=(e.loc||st.loc)==='home'?'Home Gym':'Planet Fitness';
+          rows.push([uName,`Week ${w}`,d.short,locLabel,e.ex||defName,i+1,e.w,e.r,e.d?'Yes':'No']);
+        }
+      });
+    }
   });
   const csv=rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`${uName}_Workout_Log_W${st.wk}.csv`;a.click();
@@ -825,8 +912,13 @@ document.getElementById('rstAllBtn').onclick=()=>{
 document.getElementById('cfmNo').onclick=()=>{rMode=null;cfm.style.display='none';};
 document.getElementById('cfmYes').onclick=()=>{
   const st=curProf();
-  if(rMode==='wk'){Object.keys(st.logs).forEach(k=>{if(k.startsWith(`w${st.wk}_`))delete st.logs[k];});delete st.cardio[`w${st.wk}`];}
-  else{st.logs={};st.cardio={};st.picks={};st.custom={};}
+  if(rMode==='wk'){
+    Object.keys(st.logs).forEach(k=>{if(k.startsWith(`w${st.wk}_`))delete st.logs[k];});
+    Object.keys(st.extras).forEach(k=>{if(k.startsWith(`w${st.wk}_`))delete st.extras[k];});
+    delete st.cardio[`w${st.wk}`];
+  }else{
+    st.logs={};st.cardio={};st.picks={};st.custom={};st.rests={};st.extras={};
+  }
   save();rMode=null;cfm.style.display='none';render();
 };
 updWkTimer();updT();render();
