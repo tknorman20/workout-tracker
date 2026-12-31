@@ -905,7 +905,7 @@ function render(){
     const visOpts=getVisibleOpts(st,x);
 
     let prev='';
-    if(st.wk>1){const arr=[];for(let i=0;i<x.s;i++){const e=getE(st,st.wk-1,x.id,i);if(e.w||e.r)arr.push(`${e.w||0}×${e.r||0}`);}if(arr.length)prev=`<span class="pill prev">W${st.wk-1}: ${arr.join(', ')}</span>`;}
+    if(st.wk>1){const arr=[];let prevEx='';for(let i=0;i<x.s;i++){const e=getE(st,st.wk-1,x.id,i);if(e.ex&&!prevEx)prevEx=e.ex;if(e.w||e.r)arr.push(`${e.w||0}×${e.r||0}`);}if(arr.length){const exLbl=prevEx||getExInfo(st,st.wk-1,x).n;prev=`<span class="pill prev">W${st.wk-1} • ${exLbl}: ${arr.join(', ')}</span>`;}}
 
     const mgSelHtml=x.isExtra?`
       <select class="mg-select" data-mgsel="${x.id}" aria-label="Muscle Group">
