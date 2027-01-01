@@ -83,7 +83,7 @@ footer{position:fixed;bottom:0;inset-x:0;z-index:30;background:#0f172af5;backdro
 <body>
 <header>
   <div class="top">
-    <div><h1 id="appTitle">Trophy Muscle</h1><div class="sub" id="appSub">PF &amp; Home Split • 60m Cap</div></div>
+    <div><h1 id="appTitle">Trophy Muscle</h1><div class="sub" id="appSub">PF &amp; Home FT1 Split • 60m Cap</div></div>
     <div class="controls">
       <select id="usrSel" aria-label="User Profile">
         <option value="tim">Tim</option>
@@ -91,7 +91,7 @@ footer{position:fixed;bottom:0;inset-x:0;z-index:30;background:#0f172af5;backdro
       </select>
       <select id="locSel" aria-label="Location">
         <option value="pf">Planet Fitness</option>
-        <option value="home">Home Gym</option>
+        <option value="home">Home Gym (FT1)</option>
       </select>
       <select id="wkSel" aria-label="Select Week"></select>
     </div>
@@ -157,115 +157,125 @@ footer{position:fixed;bottom:0;inset-x:0;z-index:30;background:#0f172af5;backdro
   </div>
 </footer>
 <script>
-// Muscle-group library for "+ Add Extra Exercise" (home:true = Home Gym + PF; home:false = PF/Gym only)
+// Muscle-group library (home:true = Home Gym w/ Inspire FT1 + Bench + DBs; home:false = PF/Gym only)
 const LIBRARY={
   'Glutes':[
+    {n:'FT1 Cable Glute Kickback',eq:'FT1 Low / Ankle Cuff',home:true},
+    {n:'FT1 Cable Pull-Through',eq:'FT1 Low / Triceps Rope',home:true},
+    {n:'FT1 Cable Hip Thrust',eq:'FT1 Low / Flat Bench / Str. Bar',home:true},
     {n:'Bench-Supported DB Hip Thrust',eq:'Flat Bench / DB',home:true},
     {n:'B-Stance DB Hip Thrust',eq:'Flat Bench / DB',home:true},
     {n:'Dumbbell Glute Bridge (2s Pause)',eq:'Mat / DB',home:true},
     {n:'Single-Leg Glute Bridge',eq:'Mat / Bodyweight',home:true},
-    {n:'Low-Anchor Band Pull-Through',eq:'Door Band (Low)',home:true},
-    {n:'Low-Anchor Band Glute Kickback',eq:'Door Band (Low)',home:true},
     {n:'Dumbbell Step-Up (Glute Bias)',eq:'Flat Bench / DBs',home:true},
     {n:'Smith Machine Hip Thrust',eq:'Smith / Bench',home:false},
     {n:'Cable Glute Kickback',eq:'PF Cable Station',home:false}
   ],
   'Quads':[
+    {n:'FT1 Dual-Cable Squat',eq:'FT1 Low / 2x D-Handles',home:true},
+    {n:'FT1 Cable Reverse Lunge',eq:'FT1 Low / 2x D-Handles',home:true},
+    {n:'FT1 Cable Split Squat',eq:'FT1 Low / D-Handles',home:true},
     {n:'Bench Leg Extension Attachment',eq:'Bench Leg Ext Bar',home:true},
     {n:'Dumbbell Goblet Squat',eq:'Dumbbell',home:true},
     {n:'Bulgarian Split Squat',eq:'Flat Bench / DBs',home:true},
-    {n:'Dumbbell Reverse Lunge',eq:'Dumbbells',home:true},
     {n:'Dumbbell Walking Lunge',eq:'Dumbbells',home:true},
-    {n:'Low-Anchor Band Seated Leg Ext.',eq:'Door Band / Bench',home:true},
     {n:'Wall Sit Hold (30–45s)',eq:'Bodyweight',home:true},
     {n:'Smith Machine Front Squat',eq:'Smith Machine',home:false},
     {n:'Leg Extension Machine',eq:'PF Leg Ext',home:false},
     {n:'Leg Press Machine',eq:'PF Leg Press',home:false}
   ],
   'Hamstrings':[
+    {n:'FT1 Cable Romanian Deadlift',eq:'FT1 Low / Str. or EZ Bar',home:true},
+    {n:'FT1 Standing Cable Leg Curl',eq:'FT1 Low / Ankle Cuff',home:true},
+    {n:'FT1 Prone Cable Leg Curl',eq:'FT1 Low / Bench / Ankle Cuff',home:true},
+    {n:'FT1 B-Stance Cable RDL',eq:'FT1 Low / D-Handle',home:true},
     {n:'Bench Leg Curl Attachment',eq:'Bench Leg Curl Bar',home:true},
     {n:'Dumbbell Romanian Deadlift (RDL)',eq:'Dumbbells',home:true},
-    {n:'B-Stance Dumbbell RDL',eq:'Dumbbells',home:true},
-    {n:'Single-Leg Dumbbell RDL',eq:'Dumbbell',home:true},
-    {n:'Low-Anchor Band Prone Leg Curl',eq:'Door Band (Low)',home:true},
     {n:'Sliding Towel Hamstring Curl',eq:'Mat / Towel',home:true},
     {n:'Seated / Lying Leg Curl Machine',eq:'PF Leg Curl',home:false},
     {n:'Smith Machine RDL',eq:'Smith Machine',home:false}
   ],
   'Inner/Outer Thighs':[
+    {n:'FT1 Cable Hip Abduction',eq:'FT1 Low / Ankle Cuff',home:true},
+    {n:'FT1 Cable Hip Adduction',eq:'FT1 Low / Ankle Cuff',home:true},
+    {n:'FT1 Cable Sumo Squat',eq:'FT1 Low / Short Str. Bar',home:true},
     {n:'Dumbbell Sumo Squat (Wide)',eq:'Dumbbell',home:true},
     {n:'Dumbbell Curtsy Lunge',eq:'Dumbbells',home:true},
     {n:'Dumbbell Lateral Lunge',eq:'Dumbbells',home:true},
-    {n:'Low-Anchor Band Hip Abduction',eq:'Door Band (Outer)',home:true},
-    {n:'Low-Anchor Band Hip Adduction',eq:'Door Band (Inner)',home:true},
     {n:'Side-Lying Leg Raise w/ Light DB',eq:'Mat / DB (Outer)',home:true},
     {n:'Side-Lying Inner-Thigh Lift',eq:'Mat (Inner)',home:true},
-    {n:'Side-Lying Band Clamshell',eq:'Mat / Band',home:true},
     {n:'Seated Hip Abduction Machine',eq:'PF Abductor',home:false},
     {n:'Seated Hip Adduction Machine',eq:'PF Adductor',home:false}
   ],
   'Lats / Back':[
-    {n:'High-Anchor Band Lat Pulldown',eq:'Door Band (High)',home:true},
-    {n:'Single-Arm High Band Pulldown',eq:'Door Band (High)',home:true},
-    {n:'High-Anchor Band Straight-Arm PD',eq:'Door Band (High)',home:true},
-    {n:'Chest-Supported Incline DB Row',eq:'Incline Bench / DBs',home:true},
+    {n:'FT1 Lat Pulldown',eq:'FT1 High / Lat Bar',home:true},
+    {n:'FT1 Pull-Up / Chin-Up',eq:'FT1 Pull-Up Bar',home:true},
+    {n:'FT1 Dual-Cable Seated Row',eq:'FT1 Mid / 2x D-Handles',home:true},
+    {n:'FT1 Straight-Arm Pulldown',eq:'FT1 High / Lat or Str. Bar',home:true},
+    {n:'FT1 Rope Straight-Arm Pulldown',eq:'FT1 High / Triceps Rope',home:true},
+    {n:'FT1 Single-Arm Cable Row',eq:'FT1 Mid / D-Handle',home:true},
+    {n:'Chest-Supported Incline 30° DB Row',eq:'Bench 30° / DBs',home:true},
     {n:'One-Arm Bench-Supported DB Row',eq:'Flat Bench / DB',home:true},
-    {n:'Mid-Anchor Seated Band Row',eq:'Door Band (Mid)',home:true},
     {n:'Dumbbell Pullover on Bench',eq:'Flat Bench / DB',home:true},
     {n:'Wide-Grip Lat Pulldown Machine',eq:'PF Cable',home:false},
-    {n:'Chest-Supported Machine Row',eq:'PF Row Machine',home:false},
-    {n:'Seated Cable Row',eq:'PF Cable',home:false}
+    {n:'Chest-Supported Machine Row',eq:'PF Row Machine',home:false}
   ],
   'Shoulders':[
+    {n:'FT1 Cable Face Pull',eq:'FT1 High / Triceps Rope',home:true},
+    {n:'FT1 Standing Cable Lateral Raise',eq:'FT1 Low / D-Handles',home:true},
+    {n:'FT1 Cable Rear Delt Fly',eq:'FT1 High / 2x D-Handles',home:true},
+    {n:'FT1 Cable Upright Row',eq:'FT1 Low / EZ Curl or Str. Bar',home:true},
+    {n:'FT1 Seated 75° Cable Overhead Press',eq:'FT1 Low / Bench 75° / D-Hdl',home:true},
     {n:'Standing Dumbbell Lateral Raise',eq:'Light DBs',home:true},
-    {n:'Seated Incline Lateral Raise',eq:'Incline Bench / DBs',home:true},
-    {n:'High-Anchor Band Face Pull',eq:'Door Band (High)',home:true},
-    {n:'Incline Bench DB Rear Delt Fly',eq:'Incline Bench / DBs',home:true},
-    {n:'Seated Dumbbell Shoulder Press',eq:'Incline Bench / DBs',home:true},
-    {n:'Low-Anchor Band Lateral Raise',eq:'Door Band (Low)',home:true},
-    {n:'Cable Rope Face Pull',eq:'PF Cable',home:false},
-    {n:'Reverse Pec Deck Fly',eq:'PF Fly Machine',home:false},
-    {n:'Cable Single-Arm Lateral Raise',eq:'PF Cable',home:false}
+    {n:'Incline 30° DB Rear Delt Fly',eq:'Bench 30° / DBs',home:true},
+    {n:'Seated Dumbbell Shoulder Press',eq:'Bench 75° / DBs',home:true},
+    {n:'Reverse Pec Deck Fly',eq:'PF Fly Machine',home:false}
   ],
   'Chest':[
+    {n:'FT1 Flat Cable Chest Press',eq:'FT1 Mid / Bench / 2x D-Hdl',home:true},
+    {n:'FT1 Incline 30° Cable Press',eq:'FT1 Low / Bench 30° / D-Hdl',home:true},
+    {n:'FT1 Decline Cable Chest Press',eq:'FT1 High / Decline / D-Hdl',home:true},
+    {n:'FT1 Standing Cable Chest Fly',eq:'FT1 Mid / 2x D-Handles',home:true},
+    {n:'FT1 Low-to-High Cable Fly',eq:'FT1 Low / 2x D-Handles',home:true},
     {n:'Dumbbell Bench Press',eq:'Flat Bench / DBs',home:true},
-    {n:'Incline Dumbbell Bench Press',eq:'Incline Bench / DBs',home:true},
+    {n:'Incline 30°/45° DB Bench Press',eq:'Incline Bench / DBs',home:true},
+    {n:'Decline Dumbbell Bench Press',eq:'Decline Bench / DBs',home:true},
     {n:'Dumbbell Chest Fly',eq:'Flat Bench / DBs',home:true},
-    {n:'High-Anchor Band Chest Press',eq:'Door Band (High)',home:true},
-    {n:'Incline Hands-on-Bench Push-Up',eq:'Flat Bench',home:true},
-    {n:'Decline Push-Up',eq:'Bench / Bodyweight',home:true},
     {n:'Smith Machine Bench Press',eq:'Smith / Bench',home:false},
     {n:'Pec Deck Chest Fly Machine',eq:'PF Machine',home:false}
   ],
   'Arms':[
-    {n:'Incline Bench Dumbbell Curl',eq:'Incline Bench / DBs',home:true},
+    {n:'FT1 EZ-Curl Bar Biceps Curl',eq:'FT1 Low / EZ Curl Bar',home:true},
+    {n:'FT1 Short Bar Cable Curl',eq:'FT1 Low / Short Str. Bar',home:true},
+    {n:'FT1 Rope Hammer Curl',eq:'FT1 Low / Triceps Rope',home:true},
+    {n:'FT1 Rope Triceps Pushdown',eq:'FT1 High / Triceps Rope',home:true},
+    {n:'FT1 EZ-Bar Triceps Pushdown',eq:'FT1 High / EZ Curl Bar',home:true},
+    {n:'FT1 Overhead Rope Triceps Ext.',eq:'FT1 Low / Triceps Rope',home:true},
+    {n:'FT1 Dual D-Handle High Curl',eq:'FT1 High / 2x D-Handles',home:true},
+    {n:'Incline 45° Bench DB Curl',eq:'Bench 45° / DBs',home:true},
     {n:'Dumbbell Hammer Curl',eq:'Dumbbells',home:true},
-    {n:'Low-Anchor Band Biceps Curl',eq:'Door Band (Low)',home:true},
-    {n:'High-Anchor Band Triceps Pushdown',eq:'Door Band (High)',home:true},
-    {n:'Dumbbell Overhead Triceps Ext.',eq:'Flat Bench / DB',home:true},
-    {n:'Dumbbell Triceps Kickback',eq:'Flat Bench / DBs',home:true},
     {n:'Bench Triceps Dip (Knees Bent)',eq:'Flat Bench',home:true},
-    {n:'Cable Rope Triceps Pushdown',eq:'PF Cable',home:false},
-    {n:'Cable Rope Biceps Curl',eq:'PF Cable',home:false}
+    {n:'Cable Rope Triceps Pushdown',eq:'PF Cable',home:false}
   ],
   'Core (Neck-Safe)':[
-    {n:'Core: Mid-Anchor Band Pallof Press',eq:'Door Band (Mid)',home:true},
+    {n:'FT1 Cable Pallof Press',eq:'FT1 Mid / D-Handle',home:true},
+    {n:'FT1 High-to-Low Woodchopper',eq:'FT1 High / D-Handle',home:true},
+    {n:'FT1 Low-to-High Woodchopper',eq:'FT1 Low / D-Handle',home:true},
+    {n:'FT1 Kneeling Rope Cable Crunch',eq:'FT1 High / Triceps Rope',home:true},
+    {n:'FT1 Decline Bench Cable Crunch',eq:'FT1 High / Decline / Rope',home:true},
     {n:'Core: Slow Dead Bug (Head Down)',eq:'Mat / Bodyweight',home:true},
     {n:'Core: Heel Taps (Head Resting)',eq:'Mat / Bodyweight',home:true},
     {n:'Core: Bird-Dog w/ 2s Pause',eq:'Mat / Bodyweight',home:true},
     {n:'Core: Forearm Plank Hold (30–45s)',eq:'Mat / Bodyweight',home:true},
     {n:'Core: Modified Side Plank',eq:'Mat / Bodyweight',home:true},
-    {n:'Core: Dumbbell Suitcase Carry',eq:'Dumbbell',home:true},
-    {n:'Core: Standing Dumbbell March',eq:'Dumbbells',home:true},
-    {n:'Core: High-Anchor Band Woodchopper',eq:'Door Band (High)',home:true},
-    {n:'Core: Cable Pallof Press',eq:'PF Cable',home:false}
+    {n:'Core: Dumbbell Suitcase Carry',eq:'Dumbbell',home:true}
   ]
 };
 const MUSCLE_GROUPS=Object.keys(LIBRARY);
 
 const PROGRAMS={
   tim:{
-    title:'Trophy Muscle',sub:'PF & Home Split • 60m Cap',defaultLoc:'pf',
+    title:'Trophy Muscle',sub:'PF & Home FT1 Split • 60m Cap',defaultLoc:'pf',
     timerLabel:'Active Workout',
     cardioTitle:'Cardio & Recovery Log',cardioSub:'Wed Zone 2/3, Thu Recovery, Sat HIIT (Weeks 1–8)',
     cardioFields:[
@@ -276,47 +286,48 @@ const PROGRAMS={
     days:[
       {id:'mon',short:'Mon: Upper + Core',badge:'Monday',title:'Mon: Upper Body + Anti-Rotation Core',sub:'Pure Lifting + Core • ~53 mins',ex:[
         {id:'m1',s:3,t:'8–10',r:75,opts:[
+          {n:'FT1 Flat Cable Chest Press',eq:'FT1 Mid / Bench / 2x D-Hdl',home:true},
+          {n:'FT1 Incline 30° Cable Press',eq:'FT1 Low / Bench 30° / D-Hdl',home:true},
           {n:'Dumbbell Bench Press',eq:'Flat Bench / DBs',home:true},
-          {n:'Incline Dumbbell Bench Press',eq:'Incline Bench / DBs',home:true},
-          {n:'High-Anchor Band Chest Press',eq:'Door Band (High)',home:true},
           {n:'Smith Machine Flat Bench Press',eq:'Smith / Flat Bench',home:false}
         ]},
         {id:'m2',s:3,t:'6–8',r:75,opts:[
           {n:'Assisted Wide-Grip Pull-Up',eq:'Assisted Station',home:false},
-          {n:'High-Anchor Band Lat Pulldown',eq:'Door Band (High)',home:true},
-          {n:'Dumbbell Pullover on Bench',eq:'Flat Bench / DB',home:true},
-          {n:'Single-Arm High Band Pulldown',eq:'Door Band (High)',home:true},
+          {n:'FT1 Pull-Up / Chin-Up',eq:'FT1 Pull-Up Bar',home:true},
+          {n:'FT1 Lat Pulldown',eq:'FT1 High / Lat Bar',home:true},
+          {n:'FT1 Single-Arm High Pulldown',eq:'FT1 High / D-Handle',home:true},
           {n:'Lat Pulldown Machine',eq:'Cable Lat Station',home:false}
         ]},
         {id:'m3',s:3,t:'10–12',r:60,opts:[
           {n:'Chest-Supported Machine Row',eq:'Row Machine',home:false},
-          {n:'Chest-Supported Incline DB Row',eq:'Incline Bench / DBs',home:true},
-          {n:'Mid-Anchor Seated Band Row',eq:'Door Band (Mid)',home:true},
-          {n:'Bent-Over Two-Arm DB Row',eq:'Dumbbells',home:true},
+          {n:'FT1 Dual-Cable Seated Row',eq:'FT1 Mid / 2x D-Handles',home:true},
+          {n:'FT1 Straight-Bar Cable Row',eq:'FT1 Mid / Short Str. Bar',home:true},
+          {n:'Chest-Supported Incline 30° DB Row',eq:'Bench 30° / DBs',home:true},
           {n:'Seated Cable Row',eq:'Cable Station',home:false}
         ]},
         {id:'m4',s:3,t:'10–12 / side',r:60,opts:[
+          {n:'FT1 Seated 75° Overhead Press',eq:'FT1 Low / Bench 75° / D-Hdl',home:true},
           {n:'Single-Arm Dumbbell Push Press',eq:'Dumbbells',home:true},
-          {n:'Seated Dumbbell Shoulder Press',eq:'Incline Bench / DBs',home:true},
-          {n:'Low-Anchor Band Shoulder Press',eq:'Door Band (Low)',home:true}
+          {n:'Seated Dumbbell Shoulder Press',eq:'Bench 75° / DBs',home:true}
         ]},
         {id:'m5',s:3,t:'10–15',r:60,opts:[
+          {n:'FT1 Standing Cable Chest Fly',eq:'FT1 Mid / 2x D-Handles',home:true},
+          {n:'FT1 Decline Cable Chest Press',eq:'FT1 High / Decline / D-Hdl',home:true},
           {n:'Decline Push-Up',eq:'Bench / Bodyweight',home:true},
-          {n:'Standard Floor Push-Up',eq:'Bodyweight',home:true},
           {n:'Dumbbell Chest Fly',eq:'Flat Bench / DBs',home:true}
         ]},
         {id:'m6',s:2,t:'12–15',r:60,opts:[
           {n:'Cable Face Pull',eq:'Cable (Rope)',home:false},
-          {n:'High-Anchor Band Face Pull',eq:'Door Band (High)',home:true},
-          {n:'Incline Bench DB Rear Delt Fly',eq:'Incline Bench / DBs',home:true},
-          {n:'Bent-Over Dumbbell Rear Delt Fly',eq:'Dumbbells',home:true},
+          {n:'FT1 Cable Face Pull',eq:'FT1 High / Triceps Rope',home:true},
+          {n:'FT1 Cable Rear Delt Fly',eq:'FT1 High / 2x D-Handles',home:true},
+          {n:'Incline 30° DB Rear Delt Fly',eq:'Bench 30° / DBs',home:true},
           {n:'Reverse Pec Deck Fly',eq:'Fly Machine',home:false}
         ]},
         {id:'m7',s:3,t:'12 / side',r:60,opts:[
           {n:'Core: Cable Pallof Press',eq:'Cable (D-Handle)',home:false},
-          {n:'Core: Mid-Anchor Band Pallof Press',eq:'Door Band (Mid)',home:true},
-          {n:'Core: Plank Shoulder Tap',eq:'Mat / Bodyweight',home:true},
-          {n:'Core: Dead Bug w/ Dumbbell Press',eq:'Mat / Dumbbell',home:true}
+          {n:'FT1 Cable Pallof Press',eq:'FT1 Mid / D-Handle',home:true},
+          {n:'FT1 Mid-Anchor Core Rotation',eq:'FT1 Mid / D-Handle',home:true},
+          {n:'Core: Plank Shoulder Tap',eq:'Mat / Bodyweight',home:true}
         ]},
         {id:'m8',s:3,t:'30–40s / side',r:60,opts:[
           {n:'Core: Dumbbell Suitcase Carry',eq:'Heavy Dumbbell',home:true},
@@ -327,27 +338,27 @@ const PROGRAMS={
       {id:'tue',short:'Tue: Lower + Core',badge:'Tuesday',title:'Tue: Lower Body Strength + Anterior Core',sub:'Pure Lifting + Core • ~53 mins',ex:[
         {id:'t1',s:3,t:'6–8',r:90,opts:[
           {n:'Smith Machine Front Squat',eq:'Smith Machine',home:false},
+          {n:'FT1 Dual-Cable Squat',eq:'FT1 Low / 2x D-Handles',home:true},
           {n:'Dumbbell Goblet Squat (Heels Elev.)',eq:'Heavy Dumbbell',home:true},
           {n:'Dual-Dumbbell Front Rack Squat',eq:'Dumbbells',home:true},
-          {n:'Low-Anchor Band Front Squat',eq:'Door Band (Low)',home:true},
           {n:'Leg Press Machine',eq:'Leg Press',home:false}
         ]},
         {id:'t2',s:3,t:'8–10',r:75,opts:[
+          {n:'FT1 Cable Romanian Deadlift',eq:'FT1 Low / EZ or Str. Bar',home:true},
+          {n:'FT1 Cable Pull-Through',eq:'FT1 Low / Triceps Rope',home:true},
           {n:'Dumbbell Romanian Deadlift',eq:'Dumbbells',home:true},
-          {n:'B-Stance Dumbbell RDL',eq:'Dumbbells',home:true},
-          {n:'Low-Anchor Band Pull-Through',eq:'Door Band (Low)',home:true},
           {n:'Smith Machine Romanian Deadlift',eq:'Smith Machine',home:false}
         ]},
         {id:'t3',s:3,t:'8–10 / leg',r:60,opts:[
+          {n:'FT1 Cable Reverse Lunge',eq:'FT1 Low / 2x D-Handles',home:true},
           {n:'Bulgarian Split Squat',eq:'Bench / DBs',home:true},
-          {n:'Dumbbell Reverse Lunge',eq:'Dumbbells',home:true},
-          {n:'Dumbbell Walking Lunge',eq:'Dumbbells',home:true}
+          {n:'Dumbbell Reverse Lunge',eq:'Dumbbells',home:true}
         ]},
         {id:'t4',s:3,t:'10–12',r:60,opts:[
           {n:'Seated or Lying Leg Curl',eq:'Leg Curl Machine',home:false},
-          {n:'Bench Attachment Leg Curl',eq:'Bench Leg Curl Bar',home:true},
-          {n:'Low-Anchor Band Prone Hamstring Curl',eq:'Door Band (Low)',home:true},
-          {n:'Sliding Towel / Floor Hamstring Curl',eq:'Mat / Towel',home:true}
+          {n:'FT1 Prone Cable Leg Curl',eq:'FT1 Low / Bench / Ankle Cuff',home:true},
+          {n:'FT1 Standing Cable Leg Curl',eq:'FT1 Low / Ankle Cuff',home:true},
+          {n:'Bench Attachment Leg Curl',eq:'Bench Leg Curl Bar',home:true}
         ]},
         {id:'t5',s:2,t:'15–20',r:60,opts:[
           {n:'Standing Smith Calf Raise',eq:'Smith Machine',home:false},
@@ -357,13 +368,13 @@ const PROGRAMS={
         ]},
         {id:'t6',s:3,t:'12–15',r:60,opts:[
           {n:'Core: Kneeling Cable Rope Crunch',eq:'Cable (Rope)',home:false},
-          {n:'Core: High-Anchor Band Kneeling Crunch',eq:'Door Band (High)',home:true},
-          {n:'Core: Weighted Dumbbell Crunch',eq:'Mat / Dumbbell',home:true},
-          {n:'Core: Reverse Crunch on Bench',eq:'Flat Bench',home:true}
+          {n:'FT1 Kneeling Rope Cable Crunch',eq:'FT1 High / Triceps Rope',home:true},
+          {n:'FT1 Decline Bench Cable Crunch',eq:'FT1 High / Decline / Rope',home:true},
+          {n:'Core: Weighted Dumbbell Crunch',eq:'Mat / Dumbbell',home:true}
         ]},
         {id:'t7',s:3,t:'12–15',r:60,opts:[
           {n:'Core: Weighted Decline Sit-Up',eq:'Decline / Plate or DB',home:false},
-          {n:'Core: Dumbbell Sit-Up',eq:'Mat / Dumbbell',home:true},
+          {n:'Decline Bench Weighted Sit-Up',eq:'Decline Bench / DB',home:true},
           {n:'Core: Hollow Body Hold (30s)',eq:'Mat / Bodyweight',home:true},
           {n:'Core: V-Up / Tuck Crunch',eq:'Mat / Bodyweight',home:true}
         ]}
@@ -374,65 +385,66 @@ const PROGRAMS={
        ex:[
         {id:'w1',s:3,t:'10–12',r:60,opts:[
           {n:'Incline Smith Machine Press',eq:'Smith / Incline Bench',home:false},
-          {n:'Incline Dumbbell Press',eq:'Incline Bench / DBs',home:true},
-          {n:'Mid-Anchor Band Incline Press',eq:'Door Band (Mid)',home:true},
-          {n:'Feet-Elevated Push-Up',eq:'Flat Bench',home:true}
+          {n:'FT1 Incline 30°/45° Cable Press',eq:'FT1 Low / Bench 30–45° / D-Hdl',home:true},
+          {n:'FT1 Low-to-High Cable Fly',eq:'FT1 Low / 2x D-Handles',home:true},
+          {n:'Incline 30° Dumbbell Press',eq:'Bench 30° / DBs',home:true}
         ]},
         {id:'w2',s:3,t:'10–12 / side',r:60,opts:[
+          {n:'FT1 Single-Arm Cable Row',eq:'FT1 Mid / D-Handle',home:true},
           {n:'One-Arm Dumbbell Plank Row',eq:'Bench / Dumbbells',home:true},
-          {n:'One-Arm Bench-Supported DB Row',eq:'Flat Bench / DB',home:true},
-          {n:'Single-Arm Mid-Anchor Band Row',eq:'Door Band (Mid)',home:true}
+          {n:'One-Arm Bench-Supported DB Row',eq:'Flat Bench / DB',home:true}
         ]},
         {id:'w3',s:3,t:'8–10',r:60,opts:[
           {n:'Assisted Triceps Dip',eq:'Assisted Dip Station',home:false},
-          {n:'Bench Triceps Dip',eq:'Flat Bench',home:true},
-          {n:'High-Anchor Band Triceps Pushdown',eq:'Door Band (High)',home:true},
-          {n:'Dumbbell Overhead Triceps Extension',eq:'Flat Bench / DB',home:true}
+          {n:'FT1 Rope Triceps Pushdown',eq:'FT1 High / Triceps Rope',home:true},
+          {n:'FT1 EZ-Bar Triceps Pushdown',eq:'FT1 High / EZ Curl Bar',home:true},
+          {n:'FT1 Overhead Rope Triceps Ext.',eq:'FT1 Low / Triceps Rope',home:true}
         ]},
         {id:'w4',s:3,t:'10–12 / arm',r:60,opts:[
-          {n:'Split-Stance Wide DB Curl',eq:'Dumbbells',home:true},
-          {n:'Incline Bench Dumbbell Curl',eq:'Incline Bench / DBs',home:true},
-          {n:'Low-Anchor Band Biceps Curl',eq:'Door Band (Low)',home:true}
+          {n:'FT1 EZ-Curl Bar Biceps Curl',eq:'FT1 Low / EZ Curl Bar',home:true},
+          {n:'FT1 Short Bar Cable Curl',eq:'FT1 Low / Short Str. Bar',home:true},
+          {n:'FT1 Rope Hammer Curl',eq:'FT1 Low / Triceps Rope',home:true},
+          {n:'Incline 45° Bench DB Curl',eq:'Bench 45° / DBs',home:true}
         ]},
         {id:'w5',s:3,t:'10–15',r:60,opts:[
           {n:'Core: Hanging Leg Raise',eq:'Pull-Up / Dip Tower',home:false},
+          {n:'FT1 Hanging Knee/Leg Raise',eq:'FT1 Pull-Up Bar',home:true},
           {n:'Core: Flat Bench Leg Raise',eq:'Flat Bench',home:true},
-          {n:'Core: Lying Floor Leg Raise',eq:'Mat / Bodyweight',home:true},
-          {n:'Core: Low-Anchor Band Reverse Crunch',eq:'Door Band (Low)',home:true}
+          {n:'Core: Lying Floor Leg Raise',eq:'Mat / Bodyweight',home:true}
         ]}
       ]},
       {id:'fri',short:'Fri: Lower + Core',badge:'Friday',title:'Fri: Lower Body, Posterior Chain + Core',sub:'Pure Lifting + Rotational Core • ~55 mins',ex:[
         {id:'f1',s:3,t:'6–8',r:90,opts:[
           {n:'Smith Machine Deadlift / Rack Pull',eq:'Smith Machine',home:false},
+          {n:'FT1 Cable Straight-Bar Deadlift',eq:'FT1 Low / EZ or Str. Bar',home:true},
           {n:'Heavy Dumbbell Deadlift',eq:'Dumbbells',home:true},
-          {n:'Sumo Dumbbell Deadlift',eq:'Heavy Dumbbell',home:true},
-          {n:'Low-Anchor Band Deadlift',eq:'Door Band (Low)',home:true}
+          {n:'Sumo Dumbbell Deadlift',eq:'Heavy Dumbbell',home:true}
         ]},
         {id:'f2',s:3,t:'10–12',r:60,opts:[
+          {n:'FT1 Cable Upright Row',eq:'FT1 Low / EZ or Str. Bar',home:true},
           {n:'Dumbbell Squat to Shrug',eq:'Dumbbells',home:true},
-          {n:'Dumbbell High Pull',eq:'Dumbbells',home:true},
           {n:'Dumbbell Heavy Shrug',eq:'Dumbbells',home:true}
         ]},
         {id:'f3',s:3,t:'10 / side',r:60,opts:[
+          {n:'FT1 Cable Step-Up',eq:'FT1 Low / Bench / D-Handles',home:true},
           {n:'Lateral Lunge to Overhead Press',eq:'Dumbbells',home:true},
-          {n:'Dumbbell Lateral Lunge',eq:'Dumbbells',home:true},
-          {n:'Step-Up onto Bench w/ DBs',eq:'Flat Bench / DBs',home:true}
+          {n:'Dumbbell Lateral Lunge',eq:'Dumbbells',home:true}
         ]},
         {id:'f4',s:3,t:'12–15',r:60,opts:[
           {n:'Smith Machine Hip Thrust',eq:'Smith / Bench',home:false},
+          {n:'FT1 Cable Hip Thrust',eq:'FT1 Low / Bench / Str. Bar',home:true},
           {n:'Bench-Supported DB Hip Thrust',eq:'Flat Bench / DB',home:true},
-          {n:'Dumbbell Glute Bridge on Floor',eq:'Mat / Dumbbell',home:true},
-          {n:'Single-Leg Bench Glute Bridge',eq:'Flat Bench',home:true}
+          {n:'FT1 Cable Glute Kickback',eq:'FT1 Low / Ankle Cuff',home:true}
         ]},
         {id:'f5',s:3,t:'12 / side',r:60,opts:[
           {n:'Core: Cable Woodchopper',eq:'Cable Station',home:false},
-          {n:'Core: High-Anchor Band Woodchopper',eq:'Door Band (High)',home:true},
-          {n:'Core: Low-Anchor Band Woodchopper',eq:'Door Band (Low)',home:true},
+          {n:'FT1 High-to-Low Woodchopper',eq:'FT1 High / D-Handle',home:true},
+          {n:'FT1 Low-to-High Woodchopper',eq:'FT1 Low / D-Handle',home:true},
           {n:'Core: Dumbbell Russian Twist',eq:'Mat / Dumbbell',home:true}
         ]},
         {id:'f6',s:3,t:'10–12',r:60,opts:[
           {n:'Core: Ab Wheel / Ball Rollout',eq:'Mat / Wheel or Ball',home:false},
-          {n:'Core: Dumbbell Pullover Crunch',eq:'Mat / Dumbbell',home:true},
+          {n:'FT1 Standing Rope Crunch',eq:'FT1 High / Triceps Rope',home:true},
           {n:'Core: Walkout Plank to Push-Up',eq:'Mat / Bodyweight',home:true},
           {n:'Core: Forearm Plank Body Saw',eq:'Mat / Towel',home:true}
         ]}
@@ -442,14 +454,14 @@ const PROGRAMS={
        noteHM:'Home Treadmill HIIT (20 mins): Treadmill Sprint/Fast Incline Intervals (1 min hard / 1 min easy walk × 10 rounds).',
        ex:[
         {id:'s1',s:4,t:'10',r:60,opts:[
+          {n:'FT1 Cable Squat to Press',eq:'FT1 Low / 2x D-Handles',home:true},
           {n:'Dumbbell Thruster',eq:'Dumbbells',home:true},
-          {n:'Single-Arm Dumbbell Thruster',eq:'Dumbbell',home:true},
-          {n:'Squat to Band Overhead Press',eq:'Door Band (Low)',home:true}
+          {n:'Single-Arm Dumbbell Thruster',eq:'Dumbbell',home:true}
         ]},
         {id:'s2',s:4,t:'30s ON / 30s OFF',r:60,opts:[
           {n:'Cable Squat to Face Pull',eq:'Cable (Rope)',home:false},
-          {n:'High-Anchor Band Squat to Face Pull',eq:'Door Band (High)',home:true},
-          {n:'Mid-Anchor Band Squat to Row',eq:'Door Band (Mid)',home:true},
+          {n:'FT1 Squat to Rope Face Pull',eq:'FT1 Mid / Triceps Rope',home:true},
+          {n:'FT1 Squat to Cable Row',eq:'FT1 Mid / 2x D-Handles',home:true},
           {n:'Dumbbell Squat to Bent-Over Row',eq:'Dumbbells',home:true}
         ]},
         {id:'s3',s:4,t:'30s ON / 30s OFF',r:60,opts:[
@@ -477,38 +489,38 @@ const PROGRAMS={
     days:[
       {id:'kmon',short:'Mon: Glutes & Thighs',badge:'Monday',title:'Mon: Glutes, Quads & Inner/Outer Thighs',sub:'24 Working Sets • ~30m Active Lifting (Auto-Pauses on Rest)',ex:[
         {id:'km1',s:3,t:'12–15',r:60,opts:[
+          {n:'FT1 Cable Hip Thrust',eq:'FT1 Low / Flat Bench / Str. Bar',home:true},
           {n:'Bench-Supported DB Hip Thrust',eq:'Flat Bench / DB (Glutes)',home:true},
-          {n:'Dumbbell Glute Bridge (2s Pause)',eq:'Mat / Dumbbell (Glutes)',home:true},
-          {n:'Low-Anchor Band Pull-Through',eq:'Door Band Low (Glutes)',home:true},
+          {n:'FT1 Cable Pull-Through',eq:'FT1 Low / Triceps Rope',home:true},
           {n:'Smith Machine Hip Thrust',eq:'Smith / Bench',home:false}
         ]},
         {id:'km2',s:3,t:'12–15',r:60,opts:[
+          {n:'FT1 Cable Sumo Squat',eq:'FT1 Low / Short Str. Bar',home:true},
           {n:'Dumbbell Sumo Squat (Wide Stance)',eq:'Dumbbell (Inner Thigh)',home:true},
           {n:'Dumbbell Goblet Squat',eq:'Dumbbell (Quads/Glutes)',home:true},
-          {n:'Low-Anchor Band Sumo Squat',eq:'Door Band (Inner Thigh)',home:true},
           {n:'Smith Machine Sumo Squat',eq:'Smith Machine',home:false}
         ]},
         {id:'km3',s:3,t:'12–15',r:45,opts:[
           {n:'Bench Leg Extension Attachment',eq:'Bench Leg Ext Bar (Quads)',home:true},
+          {n:'FT1 Cable Split Squat',eq:'FT1 Low / 2x D-Handles',home:true},
           {n:'Bulgarian Split Squat (Light/Mod)',eq:'Flat Bench / DBs (Quads)',home:true},
-          {n:'Low-Anchor Band Seated Leg Ext.',eq:'Door Band / Bench (Quads)',home:true},
           {n:'Leg Extension Machine',eq:'PF Leg Ext Machine',home:false}
         ]},
         {id:'km4',s:3,t:'12 / leg',r:45,opts:[
+          {n:'FT1 Cable Step-Up',eq:'FT1 Low / Bench / D-Handles',home:true},
           {n:'Dumbbell Step-Up onto Bench',eq:'Flat Bench / DBs (Glutes)',home:true},
-          {n:'Dumbbell Reverse Lunge',eq:'Dumbbells (Glutes/Quads)',home:true},
-          {n:'Dumbbell Walking Lunge',eq:'Dumbbells',home:true}
+          {n:'Dumbbell Reverse Lunge',eq:'Dumbbells (Glutes/Quads)',home:true}
         ]},
         {id:'km5',s:3,t:'15–20 / side',r:45,opts:[
-          {n:'Low-Anchor Band Standing Hip Abduction',eq:'Door Band (Outer Thigh)',home:true},
+          {n:'FT1 Cable Hip Abduction',eq:'FT1 Low / Ankle Cuff (Outer)',home:true},
+          {n:'Low-Anchor Band Hip Abduction',eq:'Band + Ankle Cuff (Outer)',home:true},
           {n:'Side-Lying Leg Raise w/ Light DB',eq:'Mat / DB (Outer Thigh)',home:true},
-          {n:'Side-Lying Clamshell w/ Band',eq:'Mat / Band (Outer Thigh)',home:true},
           {n:'Seated Hip Abduction Machine',eq:'PF Abductor Machine',home:false}
         ]},
         {id:'km6',s:3,t:'15 / side',r:45,opts:[
-          {n:'Low-Anchor Band Inner-Thigh Adduction',eq:'Door Band (Inner Thigh)',home:true},
+          {n:'FT1 Cable Hip Adduction',eq:'FT1 Low / Ankle Cuff (Inner)',home:true},
+          {n:'Low-Anchor Band Hip Adduction',eq:'Band + Ankle Cuff (Inner)',home:true},
           {n:'Side-Lying Inner-Thigh Leg Lift',eq:'Mat (Adductors)',home:true},
-          {n:'Sumo Squat Pulses (Bodyweight/DB)',eq:'Inner Thigh Burn',home:true},
           {n:'Seated Hip Adduction Machine',eq:'PF Adductor Machine',home:false}
         ]},
         {id:'km7',s:3,t:'10 / side',r:45,opts:[
@@ -524,51 +536,51 @@ const PROGRAMS={
       ]},
       {id:'ktue',short:'Tue: V-Taper & Arms',badge:'Tuesday',title:'Tue: Back V-Taper, Arm Definition & Core',sub:'24 Working Sets • ~30m Active Lifting (Auto-Pauses on Rest)',ex:[
         {id:'kt1',s:3,t:'12–15',r:60,opts:[
-          {n:'High-Anchor Band Wide Lat Pulldown',eq:'Door Band High (Lats)',home:true},
-          {n:'Single-Arm High Band Lat Pulldown',eq:'Door Band High (Lats)',home:true},
+          {n:'FT1 Lat Pulldown',eq:'FT1 High / Lat Bar (Lats)',home:true},
+          {n:'FT1 Single-Arm High Pulldown',eq:'FT1 High / D-Handle',home:true},
           {n:'Dumbbell Pullover on Flat Bench',eq:'Flat Bench / DB (Lats)',home:true},
           {n:'Wide-Grip Lat Pulldown Machine',eq:'PF Cable Station',home:false}
         ]},
         {id:'kt2',s:3,t:'12–15',r:60,opts:[
-          {n:'Chest-Supported Incline DB Row',eq:'Incline Bench / DBs (Back)',home:true},
-          {n:'Mid-Anchor Seated Band Row',eq:'Door Band Mid (Back)',home:true},
+          {n:'FT1 Dual-Cable Seated Row',eq:'FT1 Mid / 2x D-Handles (Back)',home:true},
+          {n:'Chest-Supported Incline 30° DB Row',eq:'Bench 30° / DBs (Back)',home:true},
           {n:'One-Arm Bench-Supported DB Row',eq:'Flat Bench / DB (Back)',home:true},
           {n:'Chest-Supported Machine Row',eq:'PF Row Machine',home:false}
         ]},
         {id:'kt3',s:3,t:'12–15',r:45,opts:[
-          {n:'High-Anchor Band Straight-Arm PD',eq:'Door Band High (V-Taper)',home:true},
-          {n:'Dumbbell Pullover on Flat Bench',eq:'Flat Bench / DB (Lats)',home:true},
-          {n:'Incline Bench DB Rear Delt Fly',eq:'Incline Bench / DBs',home:true},
+          {n:'FT1 Straight-Arm Pulldown',eq:'FT1 High / Lat or Str. Bar',home:true},
+          {n:'FT1 Rope Straight-Arm Pulldown',eq:'FT1 High / Triceps Rope',home:true},
+          {n:'Incline 30° DB Rear Delt Fly',eq:'Bench 30° / DBs',home:true},
           {n:'Cable Straight-Arm Pulldown',eq:'PF Cable Station',home:false}
         ]},
         {id:'kt4',s:3,t:'12–15',r:45,opts:[
+          {n:'FT1 Standing Cable Lateral Raise',eq:'FT1 Low / D-Handles (V-Taper)',home:true},
           {n:'Standing Dumbbell Lateral Raise',eq:'Light DBs (V-Taper)',home:true},
-          {n:'Seated Incline Lateral Raise',eq:'Incline Bench / DBs',home:true},
-          {n:'Low-Anchor Band Lateral Raise',eq:'Door Band (Low)',home:true},
+          {n:'Seated Incline Lateral Raise',eq:'Bench 45° / DBs',home:true},
           {n:'Cable Single-Arm Lateral Raise',eq:'PF Cable Station',home:false}
         ]},
         {id:'kt5',s:3,t:'12–15',r:45,opts:[
-          {n:'Incline Bench Dumbbell Biceps Curl',eq:'Incline Bench / DBs',home:true},
-          {n:'Low-Anchor Band Biceps Curl',eq:'Door Band (Low)',home:true},
-          {n:'Alternating Dumbbell Curl',eq:'Dumbbells',home:true},
+          {n:'FT1 EZ-Curl Bar Biceps Curl',eq:'FT1 Low / EZ Curl Bar',home:true},
+          {n:'FT1 Rope Hammer Curl',eq:'FT1 Low / Triceps Rope',home:true},
+          {n:'Incline 45° Bench DB Curl',eq:'Bench 45° / DBs',home:true},
           {n:'Cable Rope Biceps Curl',eq:'PF Cable Station',home:false}
         ]},
         {id:'kt6',s:3,t:'12–15',r:45,opts:[
-          {n:'High-Anchor Band Triceps Pushdown',eq:'Door Band (High)',home:true},
-          {n:'Dumbbell Triceps Kickback',eq:'Flat Bench / DBs',home:true},
+          {n:'FT1 Rope Triceps Pushdown',eq:'FT1 High / Triceps Rope',home:true},
+          {n:'FT1 EZ-Bar Triceps Pushdown',eq:'FT1 High / EZ Curl Bar',home:true},
           {n:'Bench Triceps Dip (Knees Bent)',eq:'Flat Bench',home:true},
           {n:'Cable Rope Triceps Pushdown',eq:'PF Cable Station',home:false}
         ]},
         {id:'kt7',s:3,t:'12 / side',r:45,opts:[
-          {n:'Core: Mid-Anchor Band Pallof Press',eq:'Door Band (Neck-Safe)',home:true},
-          {n:'Core: Band Pallof Hold (20s / side)',eq:'Door Band (Mid)',home:true},
+          {n:'FT1 Cable Pallof Press',eq:'FT1 Mid / D-Handle (Neck-Safe)',home:true},
+          {n:'FT1 Band Pallof Hold (20s / side)',eq:'Door Band (Mid)',home:true},
           {n:'Core: Standing Dumbbell March',eq:'Dumbbells (Neck-Safe)',home:true},
           {n:'Core: Cable Pallof Press',eq:'PF Cable (Neck-Safe)',home:false}
         ]},
         {id:'kt8',s:3,t:'12–15',r:45,opts:[
-          {n:'High-Anchor Band Face Pull',eq:'Door Band (Posture)',home:true},
-          {n:'Bent-Over Dumbbell Rear Delt Fly',eq:'Dumbbells (Posture)',home:true},
-          {n:'Incline Bench DB Y-Raise',eq:'Light DBs (Upper Back)',home:true},
+          {n:'FT1 Cable Face Pull',eq:'FT1 High / Triceps Rope',home:true},
+          {n:'FT1 Cable Rear Delt Fly',eq:'FT1 High / 2x D-Handles',home:true},
+          {n:'Incline 30° DB Y-Raise',eq:'Light DBs (Upper Back)',home:true},
           {n:'Cable Rope Face Pull',eq:'PF Cable Station',home:false}
         ]}
       ]},
@@ -584,37 +596,37 @@ const PROGRAMS={
        noteHM:'Log your Wednesday Yoga/Pilates session in the "Yoga & Cardio" tab when finished.'},
       {id:'kthu',short:'Thu: Glutes & Hamstrings',badge:'Thursday',title:'Thu: Posterior Glutes, Hamstrings & Adductors',sub:'24 Working Sets • ~30m Active Lifting (Auto-Pauses on Rest)',ex:[
         {id:'kh1',s:3,t:'10–12',r:60,opts:[
+          {n:'FT1 Cable Romanian Deadlift',eq:'FT1 Low / EZ or Str. Bar',home:true},
+          {n:'FT1 Cable Pull-Through',eq:'FT1 Low / Triceps Rope',home:true},
           {n:'Dumbbell Romanian Deadlift (RDL)',eq:'Dumbbells (Glutes/Hams)',home:true},
-          {n:'B-Stance Dumbbell RDL',eq:'Dumbbells (Glutes/Hams)',home:true},
-          {n:'Low-Anchor Band Pull-Through',eq:'Door Band (Low)',home:true},
           {n:'Smith Machine RDL',eq:'Smith Machine',home:false}
         ]},
         {id:'kh2',s:3,t:'12 / leg',r:60,opts:[
           {n:'B-Stance Bench DB Hip Thrust',eq:'Flat Bench / DB (Glutes)',home:true},
+          {n:'FT1 Cable Hip Thrust',eq:'FT1 Low / Flat Bench / Str. Bar',home:true},
           {n:'Single-Leg Glute Bridge on Floor',eq:'Mat / Bodyweight (Glutes)',home:true},
-          {n:'Bench-Supported DB Hip Thrust',eq:'Flat Bench / DB (Glutes)',home:true},
           {n:'Smith Machine B-Stance Hip Thrust',eq:'Smith / Bench',home:false}
         ]},
         {id:'kh3',s:3,t:'12–15',r:45,opts:[
+          {n:'FT1 Standing Cable Leg Curl',eq:'FT1 Low / Ankle Cuff (Hams)',home:true},
+          {n:'FT1 Prone Cable Leg Curl',eq:'FT1 Low / Bench / Ankle Cuff',home:true},
           {n:'Bench Leg Curl Attachment',eq:'Bench Leg Curl Bar (Hams)',home:true},
-          {n:'Low-Anchor Band Prone Leg Curl',eq:'Door Band Low (Hams)',home:true},
-          {n:'Floor Towel / Slider Hamstring Curl',eq:'Mat / Towel (Hams)',home:true},
           {n:'Seated or Lying Leg Curl Machine',eq:'PF Leg Curl Machine',home:false}
         ]},
         {id:'kh4',s:3,t:'10–12 / leg',r:60,opts:[
           {n:'Dumbbell Curtsy Lunge',eq:'DBs (Glute Med & Inner)',home:true},
           {n:'Dumbbell Lateral Lunge',eq:'DBs (Inner/Outer Thigh)',home:true},
-          {n:'Step-Up onto Bench w/ Light DBs',eq:'Flat Bench / DBs',home:true}
+          {n:'FT1 Cable Reverse Lunge',eq:'FT1 Low / 2x D-Handles',home:true}
         ]},
         {id:'kh5',s:3,t:'15 / side',r:45,opts:[
-          {n:'Low-Anchor Band Inner-Thigh Adduction',eq:'Door Band (Inner Thigh)',home:true},
+          {n:'FT1 Cable Hip Adduction',eq:'FT1 Low / Ankle Cuff (Inner)',home:true},
+          {n:'Low-Anchor Band Hip Adduction',eq:'Band + Ankle Cuff (Inner)',home:true},
           {n:'Side-Lying Inner-Thigh Leg Lift',eq:'Mat (Adductors)',home:true},
-          {n:'Sumo Squat Pulses',eq:'Bodyweight / DB',home:true},
           {n:'Seated Hip Adduction Machine',eq:'PF Adductor Machine',home:false}
         ]},
         {id:'kh6',s:3,t:'15 / side',r:45,opts:[
-          {n:'Low-Anchor Band Glute Kickback',eq:'Door Band (Glutes)',home:true},
-          {n:'Donkey Kick w/ Light DB Behind Knee',eq:'Mat / DB (Glutes)',home:true},
+          {n:'FT1 Cable Glute Kickback',eq:'FT1 Low / Ankle Cuff (Glutes)',home:true},
+          {n:'Low-Anchor Band Glute Kickback',eq:'Band + Ankle Cuff (Glutes)',home:true},
           {n:'Side-Lying Clamshell w/ Band',eq:'Mat / Band (Outer)',home:true},
           {n:'Cable Glute Kickback',eq:'PF Cable Station',home:false}
         ]},
@@ -631,36 +643,36 @@ const PROGRAMS={
       ]},
       {id:'kfri',short:'Fri: Upper & Core',badge:'Friday',title:'Fri: Back Width, Toned Arms & Core',sub:'24 Working Sets • ~30m Active Lifting (Auto-Pauses on Rest)',ex:[
         {id:'kf1',s:3,t:'12–15',r:60,opts:[
-          {n:'High-Anchor Band Straight-Arm Pulldown',eq:'Door Band (Lat V-Taper)',home:true},
+          {n:'FT1 Straight-Arm Pulldown',eq:'FT1 High / Lat or Str. Bar',home:true},
+          {n:'FT1 Lat Pulldown',eq:'FT1 High / Lat Bar (V-Taper)',home:true},
           {n:'Dumbbell Pullover on Flat Bench',eq:'Flat Bench / DB (Lats)',home:true},
-          {n:'High-Anchor Band Lat Pulldown',eq:'Door Band (High)',home:true},
           {n:'Cable Straight-Arm Lat Pulldown',eq:'PF Cable Station',home:false}
         ]},
         {id:'kf2',s:3,t:'12–15',r:60,opts:[
-          {n:'Incline Dumbbell Bench Press',eq:'Incline Bench / DBs',home:true},
-          {n:'Flat Dumbbell Bench Press',eq:'Flat Bench / DBs',home:true},
-          {n:'Incline Hands-on-Bench Push-Up',eq:'Flat Bench',home:true}
+          {n:'FT1 Incline 30° Cable Press',eq:'FT1 Low / Bench 30° / D-Hdl',home:true},
+          {n:'FT1 Flat Cable Chest Press',eq:'FT1 Mid / Bench / 2x D-Hdl',home:true},
+          {n:'Incline 30° Dumbbell Bench Press',eq:'Bench 30° / DBs',home:true}
         ]},
         {id:'kf3',s:3,t:'12–15',r:60,opts:[
+          {n:'FT1 Single-Arm Cable Row',eq:'FT1 Mid / D-Handle (Back)',home:true},
+          {n:'FT1 Dual-Cable Seated Row',eq:'FT1 Mid / 2x D-Handles',home:true},
           {n:'One-Arm Bench-Supported DB Row',eq:'Flat Bench / DB (Back)',home:true},
-          {n:'Mid-Anchor Seated Band Row',eq:'Door Band Mid (Back)',home:true},
-          {n:'Chest-Supported Incline DB Row',eq:'Incline Bench / DBs',home:true},
           {n:'Seated Cable Row',eq:'PF Cable Station',home:false}
         ]},
         {id:'kf4',s:3,t:'12–15',r:45,opts:[
-          {n:'High-Anchor Band Face Pull',eq:'Door Band (Posture)',home:true},
-          {n:'Incline Bench DB Rear Delt Fly',eq:'Incline Bench / DBs',home:true},
+          {n:'FT1 Cable Face Pull',eq:'FT1 High / Triceps Rope',home:true},
+          {n:'Incline 30° DB Rear Delt Fly',eq:'Bench 30° / DBs',home:true},
           {n:'Bent-Over Dumbbell Rear Delt Fly',eq:'Dumbbells',home:true},
           {n:'Cable Rope Face Pull',eq:'PF Cable Station',home:false}
         ]},
         {id:'kf5',s:3,t:'12–15',r:45,opts:[
-          {n:'Dumbbell Hammer Curl',eq:'Dumbbells (Arms)',home:true},
-          {n:'Incline Bench DB Curl',eq:'Incline Bench / DBs',home:true},
-          {n:'Low-Anchor Band Biceps Curl',eq:'Door Band (Low)',home:true}
+          {n:'FT1 Short Bar Cable Curl',eq:'FT1 Low / Short Str. Bar',home:true},
+          {n:'FT1 EZ-Curl Bar Biceps Curl',eq:'FT1 Low / EZ Curl Bar',home:true},
+          {n:'Dumbbell Hammer Curl',eq:'Dumbbells (Arms)',home:true}
         ]},
         {id:'kf6',s:3,t:'12–15',r:45,opts:[
-          {n:'Dumbbell Overhead Triceps Extension',eq:'Flat Bench / DB (Arms)',home:true},
-          {n:'High-Anchor Band Overhead Extension',eq:'Door Band High (Arms)',home:true},
+          {n:'FT1 Overhead Rope Triceps Ext.',eq:'FT1 Low / Triceps Rope',home:true},
+          {n:'FT1 Rope Triceps Pushdown',eq:'FT1 High / Triceps Rope',home:true},
           {n:'Dumbbell Triceps Kickback',eq:'Flat Bench / DBs',home:true}
         ]},
         {id:'kf7',s:3,t:'25–35s / side',r:45,opts:[
@@ -669,8 +681,8 @@ const PROGRAMS={
           {n:'Core: Bear Crawl Hold (Knee Hover)',eq:'Mat / Bodyweight',home:true}
         ]},
         {id:'kf8',s:3,t:'12 / side',r:45,opts:[
-          {n:'Core: High-Anchor Band Woodchopper',eq:'Door Band (High)',home:true},
-          {n:'Core: Mid-Anchor Band Pallof Press',eq:'Door Band (Mid)',home:true},
+          {n:'FT1 High-to-Low Woodchopper',eq:'FT1 High / D-Handle',home:true},
+          {n:'FT1 Cable Pallof Press',eq:'FT1 Mid / D-Handle',home:true},
           {n:'Core: Slow Dead Bug (Head Down)',eq:'Mat (Neck-Safe)',home:true}
         ]}
       ]}
@@ -736,7 +748,7 @@ function getDayExtras(st,wk,dayId){
 }
 
 function ytUrl(name){
-  const q=encodeURIComponent(`${name.replace(/^Core:\s*/i,'')} exercise proper form`);
+  const q=encodeURIComponent(`${name.replace(/^(Core:|FT1)\s*/i,'')} cable exercise proper form`);
   return `https://www.youtube.com/results?search_query=${q}`;
 }
 
@@ -849,7 +861,7 @@ function render(){
 
   const day=prog.days.find(d=>d.id===st.tab)||prog.days[0];
   const dbEl=document.getElementById('dBadge');
-  dbEl.textContent=`${isK?'Kelly':'Tim'} • Week ${st.wk} • ${day.badge} • ${st.loc==='home'?'Home Gym':'Planet Fitness'}`;
+  dbEl.textContent=`${isK?'Kelly':'Tim'} • Week ${st.wk} • ${day.badge} • ${st.loc==='home'?'Home Gym (FT1)':'Planet Fitness'}`;
   dbEl.className=`badge ${isK?'kelly':''}`;
   document.getElementById('dTitle').textContent=day.title;
   document.getElementById('dSub').textContent=day.sub;
@@ -1072,7 +1084,7 @@ document.getElementById('expBtn').onclick=()=>{
         const defName=getExInfo(st,w,x).n;
         for(let i=0;i<x.s;i++){
           const e=getE(st,w,x.id,i);
-          const locLabel=(e.loc||st.loc)==='home'?'Home Gym':'Planet Fitness';
+          const locLabel=(e.loc||st.loc)==='home'?'Home Gym (FT1)':'Planet Fitness';
           rows.push([uName,`Week ${w}`,d.short,locLabel,e.ex||defName,i+1,e.w,e.r,e.d?'Yes':'No']);
         }
       });
